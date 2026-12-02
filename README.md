@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # 👻 Examorcit
 
 > *Exorcise tes examens, dompte la hantise.*
@@ -102,6 +101,3 @@ Ce projet a été développé en **spec-driven development** avec Kiro :
 5. **Hook pytest** (`.kiro/hooks/pytest-on-domain-save.json`) — `pytest tests/ -x -q` se lance automatiquement à chaque sauvegarde d'un fichier dans `app/domain/`, pour un feedback immédiat.
 
 Kiro a respecté la contrainte de **ne jamais coder avant validation de la spec** et a suivi le steering file à chaque génération (pas de logique dans les routes, pas de `date.today()` dans la logique métier, SVG générés en Python pur).
-=======
-# Examorcist
->>>>>>> 21e83027a4e2f95de642cbe3576eafc875bea90d

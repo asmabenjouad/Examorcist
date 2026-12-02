@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+import re
 from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine
 from sqlmodel.pool import StaticPool
@@ -84,3 +85,30 @@ def test_onboard_invalid_hours_returns_form(client: TestClient):
     )
     assert response.status_code == 200
     assert "0,5 et 12" in response.text
+
+
+def test_completed_task_is_removed_from_plan(client: TestClient):
+    client.post("/onboard", data={"pseudo": "Asma", "hours_per_day": "4"})
+
+    spots_response = client.post("/spots", data={"name": "Bibliothèque"})
+    spot_id = re.search(r'hx-delete="/spots/(\d+)"', spots_response.text)
+    assert spot_id is not None
+
+    response = client.post(
+        "/tasks",
+        data={
+            "subject": "Maths",
+            "task_type": "TD",
+            "deadline": "2099-01-01",
+            "duration_hours": "1",
+            "spot_id": spot_id.group(1),
+        },
+    )
+    task_id = re.search(r'hx-post="/tasks/(\d+)/done"', response.text)
+    assert task_id is not None
+
+    response = client.post(f"/tasks/{task_id.group(1)}/done")
+
+    assert response.status_code == 200
+    assert 'class="plan-task' not in response.text
+    assert 'id="plan" hx-swap-oob="outerHTML"' in response.text

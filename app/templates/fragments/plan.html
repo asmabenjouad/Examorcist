@@ -42,9 +42,8 @@
         <div class="task-done-btn">
           <button class="btn btn-sm btn-primary"
                   hx-post="/tasks/{{ task.task_id }}/done"
-                  hx-target="body"
-                  hx-swap="none"
-                  hx-on::after-request="htmx.trigger('#plan', 'refresh'); htmx.trigger('#creature', 'refresh')"
+                  hx-target="#plan"
+                  hx-swap="outerHTML"
                   aria-label="Marquer {{ task.subject }} comme terminé">
             ✓
           </button>

@@ -273,14 +273,14 @@ async def index(
 @app.post("/onboard")
 async def onboard(
     request: Request,
-    pseudo: str = Form(...),
-    hours_per_day: float = Form(...),
+    pseudo: Optional[str] = Form(default=None),
+    hours_per_day: Optional[float] = Form(default=None),
     db: Session = Depends(get_session),
 ):
     errors: dict = {}
     if not pseudo or not (1 <= len(pseudo.strip()) <= 30):
         errors["error_pseudo"] = "Le pseudo doit faire entre 1 et 30 caractères."
-    if not (0.5 <= hours_per_day <= 12):
+    if hours_per_day is None or not (0.5 <= hours_per_day <= 12):
         errors["error_hours"] = "Les heures doivent être entre 0,5 et 12."
     if errors:
         return _t(request, "onboard.html", errors)
@@ -510,7 +510,12 @@ async def complete_task(
         toast_msg = f"✅ {task.subject} accompli ! +{xp_result.xp_earned} XP"
         toast_class = ""
 
-    plan_html     = _t(request, "fragments/plan.html",     ctx).body.decode()
+    plan_html = _t(request, "fragments/plan.html", ctx).body.decode()
+    plan_html = plan_html.replace(
+        'id="plan"',
+        'id="plan" hx-swap-oob="outerHTML"',
+        1,
+    )
     creature_html = _t(request, "fragments/creature.html", ctx).body.decode()
     bosses_html   = _t(request, "fragments/bosses.html",   ctx).body.decode()
     map_html      = _t(request, "fragments/map.html",      ctx).body.decode()

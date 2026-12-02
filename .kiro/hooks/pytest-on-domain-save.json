@@ -7,7 +7,7 @@
       "matcher": "app/domain/.*\\.py$",
       "action": {
         "type": "command",
-        "command": "cd C:\\Users\\PC\\Documents\\Examorcist && .venv\\Scripts\\python -m pytest tests/ -x -q 2>&1"
+        "command": ".venv\\Scripts\\python.exe -m pytest tests\\ -x -q 2>&1"
       }
     }
   ]

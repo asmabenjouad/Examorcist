@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Examorcit — Commence ton aventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/app.css"/>
+  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+</head>
+<body>
+<div class="onboard-wrap">
+  <div class="onboard-card">
+    <h1 class="creepster">👻 Examorcit</h1>
+    <p class="tagline">Transforme la période d'examens en épopée spooky.<br/>
+       Chaque tâche accomplie exorcise un démon. Es-tu prêt ?</p>
+
+    <form method="post" action="/onboard" aria-label="Formulaire d'onboarding">
+      <div class="form-group" style="text-align:left">
+        <label for="pseudo">Ton nom d'examorciste</label>
+        <input type="text" id="pseudo" name="pseudo" required
+               minlength="1" maxlength="30"
+               placeholder="ex. MagicienDesExamens"
+               autocomplete="nickname"/>
+        {% if error_pseudo %}
+        <div class="field-error" role="alert">{{ error_pseudo }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group" style="text-align:left">
+        <label for="hours_per_day">Heures de révision disponibles par jour</label>
+        <input type="number" id="hours_per_day" name="hours_per_day"
+               required min="0.5" max="12" step="0.5" value="4"
+               aria-describedby="hours-hint"/>
+        <div id="hours-hint" class="text-muted" style="font-size:0.8rem;margin-top:0.2rem">Entre 0,5 et 12 heures</div>
+        {% if error_hours %}
+        <div class="field-error" role="alert">{{ error_hours }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full" style="margin-top:0.5rem">
+        🧙 Commencer l'aventure
+      </button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

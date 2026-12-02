@@ -1,0 +1,37 @@
+<div class="card" aria-label="Boutique d'âmes">
+  <div class="card-title">🛒 Boutique des âmes</div>
+  <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.5rem">
+    🪙 Vous avez <strong>{{ souls }}</strong> âmes
+  </p>
+
+  {% if loot_items %}
+    {% for item in loot_items %}
+    <div class="loot-item">
+      <div class="loot-info">
+        <div class="loot-name">{{ item.name_fr }}</div>
+        <div class="loot-desc">{{ item.description_fr }}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="loot-cost">🪙 {{ item.cost_souls }}</div>
+        {% if item.owned %}
+          <span class="text-success" style="font-size:0.8rem">✅ Acquis</span>
+        {% elif item.cost_souls > souls %}
+          <button class="btn btn-sm" disabled aria-label="Pas assez d'âmes pour {{ item.name_fr }}">
+            Acheter
+          </button>
+        {% else %}
+          <button class="btn btn-sm btn-primary"
+                  hx-post="/loot/{{ item.slug }}/buy"
+                  hx-target="#loot-panel"
+                  hx-swap="outerHTML"
+                  aria-label="Acheter {{ item.name_fr }} pour {{ item.cost_souls }} âmes">
+            Acheter
+          </button>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-muted" style="font-size:0.85rem">Boutique vide.</p>
+  {% endif %}
+</div>

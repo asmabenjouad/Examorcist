@@ -1,0 +1,64 @@
+<div class="card" id="plan" aria-label="Plan de révision de la semaine">
+  <div class="card-title">📅 Plan de révision</div>
+
+  {% if not plan_days %}
+    <p class="text-muted" style="font-size:0.85rem">
+      Aucune mission planifiée. Ajoutez des repaires et des missions pour commencer.
+    </p>
+  {% else %}
+    {% for day in plan_days %}
+    <div class="plan-day">
+      <div class="plan-day-header">
+        {{ day.label }}
+        {% if day.is_today %}<span style="color:var(--success);font-size:0.8rem"> — aujourd'hui</span>{% endif %}
+      </div>
+
+      {% for task in day.tasks %}
+      <div class="plan-task {% if task.overdue_warning %}overdue{% endif %}"
+           role="article"
+           aria-label="{{ task.subject }} — {{ task.task_type }}, {{ task.duration_hours }}h à {{ task.spot_name }}">
+
+        <div class="task-time">{{ task.scheduled_time.strftime('%H:%M') }}</div>
+
+        <div class="plan-task-info">
+          <div class="task-subject">
+            {{ task.subject }}
+            <span style="font-size:0.78rem;color:var(--text-muted)">· {{ task.task_type }}</span>
+          </div>
+          <div class="task-meta">
+            {{ task.duration_hours }}h · {{ task.spot_name }}
+            {% if task.overdue_warning %}
+            <span class="text-warning"> ⚠️ Dépasse l'échéance ({{ task.deadline.strftime('%d/%m') }})</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if task.ghost_level and task.ghost_level > 0 %}
+        <span class="task-ghost" aria-label="{{ task.ghost_level }} démon(s)">
+          {{ "👻" * task.ghost_level }}
+        </span>
+        {% endif %}
+
+        <div class="task-done-btn">
+          <button class="btn btn-sm btn-primary"
+                  hx-post="/tasks/{{ task.task_id }}/done"
+                  hx-target="body"
+                  hx-swap="none"
+                  hx-on::after-request="htmx.trigger('#plan', 'refresh'); htmx.trigger('#creature', 'refresh')"
+                  aria-label="Marquer {{ task.subject }} comme terminé">
+            ✓
+          </button>
+          <button class="btn btn-sm btn-danger"
+                  aria-label="Supprimer la mission {{ task.subject }}"
+                  hx-delete="/tasks/{{ task.task_id }}"
+                  hx-target="#plan"
+                  hx-swap="outerHTML">
+            ✕
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  {% endif %}
+</div>

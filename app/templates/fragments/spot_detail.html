@@ -1,0 +1,35 @@
+{% if spot %}
+<div class="card" style="margin-top:0.75rem">
+  <div class="card-title">
+    🏚 {{ spot.name }}
+    {% if ghost_level and ghost_level > 0 %}
+    <span aria-label="{{ ghost_level }} démon(s)">{{ "👻" * ghost_level }}</span>
+    {% endif %}
+  </div>
+
+  {% if spot_tasks %}
+    {% for task in spot_tasks %}
+    <div class="plan-task {% if task.overdue_warning %}overdue{% endif %}">
+      <div class="plan-task-info">
+        <div class="task-subject">{{ task.subject }} <span style="font-size:0.78rem;color:var(--text-muted)">· {{ task.task_type }}</span></div>
+        <div class="task-meta">
+          {{ task.duration_hours }}h · Échéance {{ task.deadline.strftime('%d/%m/%Y') }}
+          {% if task.overdue_warning %}<span class="text-warning"> ⚠️</span>{% endif %}
+          {% if task.grace_minutes > 0 %}
+          <span style="color:var(--success);font-size:0.78rem"> 🛡 +{{ task.grace_minutes }}min de grâce</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-muted" style="font-size:0.85rem">Aucune mission planifiée ici.</p>
+  {% endif %}
+
+  <button class="btn btn-sm" style="margin-top:0.5rem"
+          onclick="this.closest('#spot-detail').innerHTML=''"
+          aria-label="Fermer le détail du repaire">
+    Fermer
+  </button>
+</div>
+{% endif %}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Examorcit — Exorcise tes examens 👻</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/app.css"/>
+  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body class="{{ 'theme-' + user.active_theme if user and user.active_theme else '' }}">
+
+<header class="app-header" role="banner">
+  <div>
+    <h1 class="creepster">👻 Examorcit</h1>
+    <div class="tagline">Exorcise tes examens, dompte la hantise</div>
+  </div>
+  {% if user %}
+  <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem;">
+    <span>🧙 <strong>{{ user.pseudo }}</strong></span>
+    <span class="souls-count">🪙 {{ user.souls }} âmes</span>
+  </div>
+  {% endif %}
+</header>
+
+{% if user %}
+<div class="demo-bar" role="toolbar" aria-label="Actions rapides">
+  <button class="btn btn-sm"
+          hx-post="/demo" hx-target="body" hx-swap="outerHTML">
+    🎃 Charger une démo
+  </button>
+  <button class="btn btn-sm"
+          data-confirm="Confirmer l'effacement ?"
+          hx-post="/reset" hx-target="body" hx-swap="outerHTML"
+          hx-confirm="">
+    🗑 Tout effacer
+  </button>
+</div>
+{% endif %}
+
+<main class="layout" role="main">
+  <!-- Left column -->
+  <aside class="col-left" aria-label="Panneau de l'examorciste">
+    <div id="creature">
+      {% include "fragments/creature.html" %}
+    </div>
+
+    <div id="bosses">
+      {% include "fragments/bosses.html" %}
+    </div>
+
+    <div id="spots-list">
+      {% include "fragments/spots_list.html" %}
+    </div>
+
+    <div id="loot-panel">
+      {% include "fragments/loot_panel.html" %}
+    </div>
+  </aside>
+
+  <!-- Right column -->
+  <section class="col-right" aria-label="Plan et carte">
+    <div id="map">
+      {% include "fragments/map.html" %}
+    </div>
+
+    <div class="card">
+      <div class="card-title">✦ Nouvelle mission</div>
+      {% include "fragments/task_form.html" %}
+    </div>
+
+    <div id="plan">
+      {% include "fragments/plan.html" %}
+    </div>
+
+    <div id="group-panel">
+      {% include "fragments/group_panel.html" %}
+    </div>
+  </section>
+</main>
+
+<!-- Spot detail drawer -->
+<div id="spot-detail" aria-live="polite"></div>
+
+<!-- Quest modal -->
+<div id="quest-modal" role="dialog" aria-modal="true" aria-label="Mini-quête de relique"></div>
+
+<!-- Toast container -->
+<div id="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+</body>
+</html>

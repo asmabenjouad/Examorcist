@@ -1,5 +1,6 @@
 <form hx-post="/tasks" hx-target="#plan" hx-swap="outerHTML"
       hx-on::after-request="if(event.detail.successful) this.reset()"
+      data-sound="ghost"
       aria-label="Formulaire nouvelle mission">
 
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
@@ -31,6 +32,16 @@
         {% for h in [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8] %}
         <option value="{{ h }}" {% if h == 2 %}selected{% endif %}>{{ h }}h</option>
         {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="difficulty">Difficulté</label>
+      <select id="difficulty" name="difficulty" required>
+        <option value="facile">Facile</option>
+        <option value="moyen" selected>Moyen</option>
+        <option value="difficile">Difficile</option>
+        <option value="cauchemar">Cauchemar</option>
       </select>
     </div>
   </div>

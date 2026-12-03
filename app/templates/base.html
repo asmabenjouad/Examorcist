@@ -3,25 +3,38 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Examorcit — Exorcise tes examens 👻</title>
+  <title>Examorcist — Exorcise tes examens 👻</title>
+  <link rel="icon" type="image/svg+xml" href="/static/examorcit-icon.svg"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/static/app.css"/>
   <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+  <script src="/static/sound.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body class="{{ 'theme-' + user.active_theme if user and user.active_theme else '' }}">
 
 <header class="app-header" role="banner">
-  <div>
-    <h1 class="creepster">👻 Examorcit</h1>
-    <div class="tagline">Exorcise tes examens, dompte la hantise</div>
+  <div class="header-logo">
+    <h1 class="visually-hidden">Examorcist</h1>
+    <img src="/static/examorcit-logo.svg" alt="Examorcist" style="height:96px;width:auto">
   </div>
   {% if user %}
-  <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem;">
+  <div id="creature">
+    {% include "fragments/creature.html" %}
+  </div>
+  <div class="header-user">
     <span>🧙 <strong>{{ user.pseudo }}</strong></span>
     <span class="souls-count">🪙 {{ user.souls }} âmes</span>
+    <button id="mute-btn"
+            class="btn btn-sm"
+            aria-label="Couper le son"
+            aria-pressed="false"
+            onclick="SoundEngine.toggleMute(this)"
+            style="font-size:0.82rem;padding:0.18rem 0.55rem;">
+      🔇 Mute
+    </button>
   </div>
   {% endif %}
 </header>
@@ -44,10 +57,6 @@
 <main class="layout" role="main">
   <!-- Left column -->
   <aside class="col-left" aria-label="Panneau de l'examorciste">
-    <div id="creature">
-      {% include "fragments/creature.html" %}
-    </div>
-
     <div id="bosses">
       {% include "fragments/bosses.html" %}
     </div>
@@ -76,9 +85,6 @@
       {% include "fragments/plan.html" %}
     </div>
 
-    <div id="group-panel">
-      {% include "fragments/group_panel.html" %}
-    </div>
   </section>
 </main>
 

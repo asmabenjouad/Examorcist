@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import textwrap
 from dataclasses import dataclass
 from typing import Optional
 
@@ -18,6 +19,8 @@ class SpotRender:
 class GhostRender:
     spot_id: int
     level: int
+    emoji: str = "👻"
+    kind: str = "Fantôme"
 
 
 @dataclass
@@ -32,42 +35,76 @@ def render_map(
     relics: list[RelicRender],
 ) -> str:
     """Generate the haunted map SVG."""
-    W, H = 480, 320
+    W, H = 480, 360
 
     # Build lookup sets
-    haunted: dict[int, int] = {g.spot_id: g.level for g in ghosts}
+    haunted: dict[int, GhostRender] = {g.spot_id: g for g in ghosts}
     relic_map: dict[int, int] = {r.spot_id: r.id for r in relics}
 
     # Map normalized positions to SVG coordinates
     def px(x: float) -> float:
-        return 40 + x * (W - 80)
+        return 70 + x * (W - 140)
 
     def py(y: float) -> float:
-        return 40 + y * (H - 80)
+        return 60 + y * (H - 280)
+
+    def spot_icon(name: str) -> str:
+        normalized = name.casefold()
+        if "bibli" in normalized or "library" in normalized:
+            return "📚"
+        if "café" in normalized or "cafe" in normalized:
+            return "☕"
+        if any(word in normalized for word in ("salle", "cours", "amphi", "classe")):
+            return "🏫"
+        return "📍"
 
     # Origin point (home)
-    ox, oy = W // 2, H - 20
+    ox, oy = W // 2, H - 48
+
+    node_x = {spot.id: px(spot.position_x) for spot in spots}
+    ordered_spots = sorted(spots, key=lambda spot: (node_x[spot.id], spot.id))
+    for index in range(1, len(ordered_spots)):
+        previous = ordered_spots[index - 1]
+        current = ordered_spots[index]
+        node_x[current.id] = max(node_x[current.id], node_x[previous.id] + 128)
+    if ordered_spots:
+        first_x = node_x[ordered_spots[0].id]
+        last_x = node_x[ordered_spots[-1].id]
+        available_width = W - 128
+        if last_x - first_x > available_width:
+            scale = available_width / (last_x - first_x)
+            for spot in ordered_spots:
+                node_x[spot.id] = 64 + (node_x[spot.id] - first_x) * scale
+        else:
+            if first_x < 64:
+                offset = 64 - first_x
+            elif last_x > W - 64:
+                offset = W - 64 - last_x
+            else:
+                offset = 0
+            for spot in ordered_spots:
+                node_x[spot.id] += offset
 
     lines = []
     relic_svgs = []
     node_svgs = []
 
     for spot in spots:
-        sx = px(spot.position_x)
+        sx = node_x[spot.id]
         sy = py(spot.position_y)
-        ghost_level = haunted.get(spot.id, 0)
+        ghost = haunted.get(spot.id)
+        ghost_level = ghost.level if ghost else 0
         is_haunted = ghost_level > 0
 
         # Route line from origin to spot
         lines.append(
-            f'<line x1="{ox}" y1="{oy}" x2="{sx:.1f}" y2="{sy:.1f}" '
-            f'stroke="#4c1d95" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.5"/>'
+            f'<line class="map-route" x1="{ox}" y1="{oy}" x2="{sx:.1f}" y2="{sy:.1f}"/>'
         )
 
         # Relic ✦ at midpoint of route
         if spot.id in relic_map:
-            mx = (ox + sx) / 2
-            my = (oy + sy) / 2
+            mx = ox + (sx - ox) * 0.25
+            my = oy + (sy - oy) * 0.25
             relic_id = relic_map[spot.id]
             relic_svgs.append(f'''
   <g class="relic" role="button" tabindex="0"
@@ -81,65 +118,82 @@ def render_map(
   </g>''')
 
         # Ghost emoji stack
-        ghost_display = "👻" * ghost_level if ghost_level > 0 else ""
-        ghost_aria = f"{ghost_level} démon{'s' if ghost_level > 1 else ''}" if ghost_level > 0 else "aucun démon"
+        ghost_aria = (
+            f"{ghost.kind} de niveau {ghost_level} à {spot.name}"
+            if ghost else f"{spot.name} — aucun démon"
+        )
 
         # Node circle
         node_r = 22
-        fill = "#3b0764" if is_haunted else "#2d1b69"
-        stroke = "#ef4444" if is_haunted else "#7c3aed"
-        stroke_w = 2.5 if is_haunted else 1.5
-        pulse_class = ' class="haunted"' if is_haunted else ""
+        aura = ""
+        if is_haunted:
+            aura_class = f"spot-aura aura-level-{ghost_level}"
+            if ghost_level >= 4:
+                aura_class += " aura-pulse"
+            aura = (
+                f'<circle class="{aura_class}" cx="{sx:.1f}" cy="{sy:.1f}" '
+                f'r="31" stroke-width="{2 + 2 * ghost_level}"/>'
+            )
+        name_lines = textwrap.wrap(spot.name, width=14) or [spot.name]
+        card_height = (132 if is_haunted else 108) + 14 * (len(name_lines) - 1)
+        name_svg = "\n".join(
+            f'<tspan x="{sx:.1f}" dy="{0 if index == 0 else 14}">{line}</tspan>'
+            for index, line in enumerate(name_lines)
+        )
+        level_badge = ""
+        if is_haunted:
+            badge_y = sy + 50 + 14 * (len(name_lines) - 1)
+            level_badge = f'''
+    <rect class="spot-level-badge" x="{sx - 27:.1f}" y="{badge_y:.1f}"
+          width="54" height="18" rx="9"/>
+    <text class="spot-level-label" x="{sx:.1f}" y="{badge_y + 13:.1f}" text-anchor="middle">
+      Niv. {ghost_level}
+    </text>'''
+        title_attr = f' title="{ghost_aria}"' if ghost else ""
+        node_class = f"spot-node level-{ghost_level}" if is_haunted else "spot-node"
 
         node_svgs.append(f'''
-  <g{pulse_class} role="button" tabindex="0"
-     aria-label="{spot.name} — {ghost_aria}"
+  <g class="{node_class}" role="button" tabindex="0"
+     data-spot-id="{spot.id}" aria-pressed="false"{title_attr}
+     aria-label="{ghost_aria}"
      hx-get="/spots/{spot.id}/tasks"
      hx-target="#spot-detail"
      hx-trigger="click, keydown[key=='Enter']"
      style="cursor:pointer">
-    <circle cx="{sx:.1f}" cy="{sy:.1f}" r="{node_r}"
-            fill="{fill}" stroke="{stroke}" stroke-width="{stroke_w}"/>
-    <text x="{sx:.1f}" y="{sy - 4:.1f}" text-anchor="middle"
-          font-size="10" fill="#e9d5ff" font-family="Nunito,sans-serif">{spot.name[:12]}</text>
-    {"" if not ghost_display else f'<text x="{sx:.1f}" y="{sy + 12:.1f}" text-anchor="middle" font-size="11">{ghost_display}</text>'}
+    <title>{ghost_aria}</title>
+    <rect class="spot-card-frame" x="{sx - 58:.1f}" y="{sy - 54:.1f}"
+          width="116" height="{card_height}" rx="10"/>
+    {aura}
+    <circle class="spot-icon-circle" cx="{sx:.1f}" cy="{sy:.1f}" r="{node_r}"/>
+    <text class="spot-demon" x="{sx:.1f}" y="{sy - 29:.1f}" text-anchor="middle">
+      {ghost.emoji if ghost else "✨"}
+    </text>
+    <text class="spot-icon" x="{sx:.1f}" y="{sy + 7:.1f}" text-anchor="middle">
+      {spot_icon(spot.name)}
+    </text>
+    <text class="spot-label" x="{sx:.1f}" y="{sy + 43:.1f}" text-anchor="middle">
+      {name_svg}
+    </text>
+    {level_badge}
   </g>''')
 
     # Home marker
     home_svg = f'''
   <g role="img" aria-label="Point de départ">
-    <circle cx="{ox}" cy="{oy}" r="10" fill="#4c1d95" stroke="#a78bfa" stroke-width="2"/>
-    <text x="{ox}" y="{oy + 4}" text-anchor="middle" font-size="10">🏠</text>
+  <circle class="map-home-circle" cx="{ox}" cy="{oy}" r="16"/>
+  <text x="{ox}" y="{oy + 5}" text-anchor="middle" font-size="13">🏠</text>
+  <text class="map-home-label" x="{ox}" y="{oy + 36}" text-anchor="middle">Départ</text>
   </g>'''
 
     lines_svg = "\n".join(lines)
     relics_svg = "\n".join(relic_svgs)
     nodes_svg = "\n".join(node_svgs)
 
-    css_pulse = """
-  <style>
-    @media (prefers-reduced-motion: no-preference) {
-      .haunted circle { animation: ghost-pulse 1.8s ease-in-out infinite; }
-    }
-    @keyframes ghost-pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-  </style>"""
-
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"
-     width="100%" style="max-width:{W}px" role="img" aria-label="Carte hantée de vos repaires">
-  {css_pulse}
+     width="100%" style="max-width:{W}px" role="img" aria-label="Carte hantée de vos repaires"
+     class="haunted-map-svg">
   <!-- Background -->
-  <rect width="{W}" height="{H}" rx="12" fill="#0f0a1e"/>
-  <rect width="{W}" height="{H}" rx="12" fill="url(#stars)" opacity="0.4"/>
-  <!-- Star scatter -->
-  <defs>
-    <radialGradient id="stars" cx="50%" cy="50%">
-      <stop offset="0%" stop-color="#2d1b69" stop-opacity="0.8"/>
-      <stop offset="100%" stop-color="#0f0a1e" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
+  <rect class="map-background" width="{W}" height="{H}" rx="12"/>
   <!-- Decorative stars -->
   <circle cx="30" cy="25" r="1.5" fill="#c4b5fd" opacity="0.6"/>
   <circle cx="80" cy="15" r="1" fill="#c4b5fd" opacity="0.4"/>

@@ -18,6 +18,7 @@ class TaskInput:
     done: bool
     missed: int
     grace_minutes: int
+    difficulty: str = "moyen"
 
 
 @dataclass
@@ -83,15 +84,20 @@ def schedule_tasks(
             sname = spot_map[sid]
             auto_index += 1
 
+        # Effective daily capacity: at least as large as this task so the
+        # loop below always terminates (a task longer than hours_per_day
+        # gets its own day).
+        effective_capacity = max(hours_per_day, task.duration_hours)
+
         # Find a day with enough room
-        while day_hours_used + task.duration_hours > hours_per_day:
+        while day_hours_used + task.duration_hours > effective_capacity:
             current_day += timedelta(days=1)
             day_hours_used = 0.0
 
-        # Compute slot time
-        hour = slot_start_hour + int(day_hours_used)
+        # Compute slot time (capped so hour stays within 09:00–23:59)
+        raw_hour = slot_start_hour + int(day_hours_used)
         minute = int((day_hours_used % 1) * 60)
-        slot_time = time(hour=min(hour, 23), minute=minute)
+        slot_time = time(hour=min(raw_hour, 23), minute=minute)
 
         missed = task.missed
         if current_day < today:

@@ -6,8 +6,8 @@
     <div class="spot-item">
       <span class="spot-name">{{ spot.name }}</span>
       {% if spot.ghost_level and spot.ghost_level > 0 %}
-      <span class="ghost-indicator" aria-label="{{ spot.ghost_name }} de niveau {{ spot.ghost_level }} à {{ spot.name }}">
-        {{ spot.ghost_emoji * spot.ghost_level }}
+      <span class="ghost-indicator" aria-label="{{ spot.ghost_level }} démon(s)">
+        {{ "👻" * spot.ghost_level }}
       </span>
       {% endif %}
       <button class="btn btn-sm btn-danger"
@@ -25,6 +25,7 @@
   {% endif %}
 
   <form hx-post="/spots" hx-target="#spots-list" hx-swap="outerHTML"
+        data-sound="lantern"
         style="margin-top:0.75rem;display:flex;gap:0.5rem;"
         aria-label="Ajouter un repaire">
     <input type="text" name="name" placeholder="Bibliothèque, café…"

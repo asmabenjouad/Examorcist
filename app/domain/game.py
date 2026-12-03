@@ -2,17 +2,10 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from typing import Optional
 
 STAGE_NAMES = ["Petite lueur", "Fantôme", "Spectre", "Banshee", "Roi des ombres"]
-EXORCISM_XP_MULTIPLIERS = {
-    "facile": 0.5,
-    "moyen": 1,
-    "difficile": 1.5,
-    "cauchemar": 2,
-}
 
 
 @dataclass
@@ -38,7 +31,6 @@ def calculate_xp(
     on_site: bool,
     before_deadline: bool,
     exorcism: bool,
-    difficulty: str = "moyen",
 ) -> int:
     """
     XP formula:
@@ -46,8 +38,7 @@ def calculate_xp(
       + 10 * duration_hours
       + 10 if on_site
       + 10 if before_deadline
-      + ceil(15 × difficulty multiplier) if exorcism bonus:
-        facile 0.5, moyen 1, difficile 1.5, cauchemar 2
+      + 15 if exorcism bonus
     """
     xp = 20 + int(10 * duration_hours)
     if on_site:
@@ -55,8 +46,7 @@ def calculate_xp(
     if before_deadline:
         xp += 10
     if exorcism:
-        multiplier = EXORCISM_XP_MULTIPLIERS.get(difficulty, 1)
-        xp += math.ceil(15 * multiplier)
+        xp += 15
     return xp
 
 
@@ -78,11 +68,8 @@ def build_xp_result(
     on_site: bool,
     before_deadline: bool,
     exorcism: bool,
-    difficulty: str = "moyen",
 ) -> XPResult:
-    earned = calculate_xp(
-        duration_hours, on_site, before_deadline, exorcism, difficulty
-    )
+    earned = calculate_xp(duration_hours, on_site, before_deadline, exorcism)
     new_xp = current_xp + earned
     level = compute_level(new_xp)
     stage = compute_stage(level)

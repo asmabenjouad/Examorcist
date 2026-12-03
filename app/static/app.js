@@ -34,7 +34,25 @@ function dismissToasts() {
 document.addEventListener("htmx:afterSettle", dismissToasts);
 document.addEventListener("DOMContentLoaded", dismissToasts);
 
-// 3. Two-click confirm for destructive buttons
+// 4. Sound hooks — delegation via htmx events
+//    Uses closest() to handle both button and form triggers correctly,
+//    since htmx may set e.detail.elt to the submit button rather than the form.
+
+document.addEventListener("htmx:afterRequest", function (e) {
+  if (!e.detail.successful) return;
+  var el = e.detail.elt;
+
+  // Walk up the DOM from the triggering element to find data-sound
+  var target = (el && el.closest) ? el.closest("[data-sound]") : null;
+  if (!target) return;
+
+  var sound = target.dataset.sound;
+  if (!window.SoundEngine) return;
+
+  if (sound === "coin")    SoundEngine.coin();
+  if (sound === "lantern") SoundEngine.lantern();
+});
+
 document.addEventListener("click", function(e) {
   const btn = e.target.closest("[data-confirm]");
   if (!btn) return;

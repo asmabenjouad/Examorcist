@@ -1,22 +1,19 @@
-<div class="creature-panel" aria-label="Votre créature — {{ stage_name }}, niveau {{ level }}">
+<div class="card creature-panel" aria-label="Votre créature — {{ stage_name }}, niveau {{ level }}">
+  <div class="card-title">🌟 Votre créature</div>
   <div class="creature-svg">
     {{ creature_svg | safe }}
   </div>
-  <div class="creature-details">
-    <div class="creature-heading">
-      <span class="stage-name">{{ stage_name }}</span>
-      <span class="creature-level">Niveau {{ level }}</span>
-    </div>
-    <div class="xp-bar-wrap">
-      <div class="xp-bar" role="progressbar" aria-label="Progression d'expérience" aria-valuenow="{{ xp_percent }}" aria-valuemin="0" aria-valuemax="100">
+  <div class="stage-name">{{ stage_name }}</div>
+  <div class="xp-bar-wrap" aria-label="{{ xp }} points d'expérience">
+    <div class="xp-bar">
       <div class="xp-bar-fill" style="width: {{ xp_percent }}%"></div>
-      </div>
-      <div class="xp-label">{{ xp }} XP</div>
     </div>
-    {% if ghost_count %}
-    <div class="creature-fear" role="status" title="Votre créature a peur — {{ ghost_count }} démon(s) actif(s)">
-      A peur : {{ ghost_count }} démon(s)
+    <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.2rem">
+      {{ xp }} XP — Niveau {{ level }}
     </div>
-    {% endif %}
   </div>
+  <div class="souls-count">🪙 {{ souls }} âmes</div>
+  {% if scared %}
+  <div class="text-warning" style="font-size:0.82rem;margin-top:0.3rem">⚠️ Votre créature a peur — des démons rôdent !</div>
+  {% endif %}
 </div>

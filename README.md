@@ -2,7 +2,7 @@
 
 > *Exorcise tes examens, dompte la hantise.*
 
-Examorcit transforme la période d'examens en épopée spooky. L'étudiant est un **examorciste** : chaque tâche non faite fait apparaître un démon dans ses lieux d'étude. Terminer une tâche l'exorcise. Accumuler de l'XP fait évoluer sa créature fantôme.
+Examorcist transforme la période d'examens en épopée spooky. L'étudiant est un **examorciste** : chaque tâche non faite fait apparaître un démon dans ses lieux d'étude. Terminer une tâche l'exorcise. Accumuler de l'XP fait évoluer sa créature fantôme.
 
 Réalisé pour le hackathon **Kiroween** avec Kiro (spec-driven development).
 

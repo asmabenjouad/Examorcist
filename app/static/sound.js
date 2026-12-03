@@ -356,7 +356,7 @@
     if (!btn) return;
     btn.textContent   = _muted ? "🔊 Unmute" : "🔇 Mute";
     btn.setAttribute("aria-pressed", String(_muted));
-    btn.setAttribute("aria-label",   _muted ? "Réactiver le son" : "Couper le son");
+    btn.setAttribute("aria-label",   _muted ? "Unmute sounds" : "Mute sounds");
   }
 
   /* ── Public API ─────────────────────────────────────────────────────────── */

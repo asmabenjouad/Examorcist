@@ -1,12 +1,12 @@
 {% if bosses %}
-<div class="card" aria-label="Boss d'examens">
-  <div class="card-title">💀 Boss d'examens</div>
+<div class="card" aria-label="Exam bosses">
+  <div class="card-title">💀 Exam Bosses</div>
   {% for boss in bosses %}
   <div class="boss-item">
     <div class="flex justify-between items-center">
       <span class="boss-name">{{ boss.subject }}</span>
       {% if boss.defeated %}
-      <span class="boss-defeated">✅ Vaincu !</span>
+      <span class="boss-defeated">✅ Defeated!</span>
       {% else %}
       <span style="font-size:0.8rem;color:var(--text-muted)">
         {{ boss.remaining_hours | round(1) }}h / {{ boss.total_hours | round(1) }}h
@@ -14,7 +14,7 @@
       {% endif %}
     </div>
     {% if not boss.defeated %}
-    <div class="boss-bar" aria-label="Vie du boss {{ boss.subject }} : {{ boss.remaining_hours }} heures restantes">
+    <div class="boss-bar" aria-label="{{ boss.subject }} boss HP: {{ boss.remaining_hours }} hours remaining">
       <div class="boss-bar-fill"
            style="width: {{ ((boss.remaining_hours / boss.total_hours) * 100) | int }}%"></div>
     </div>

@@ -55,7 +55,7 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 UPLOAD_DIR = BASE_DIR / "static" / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
-DAYS_FR = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
+DAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
 @app.on_event("startup")
@@ -159,7 +159,7 @@ def _full_ctx(user: User, db: Session, today: date) -> dict:
             st.__dict__["ghost_level"] = ghost_by_task.get(st.task_id, 0)
         plan_days.append({
             "date": d,
-            "label": f"{DAYS_FR[d.weekday()]} {d.strftime('%d/%m')}",
+            "label": f"{DAYS_EN[d.weekday()]} {d.strftime('%m/%d')}",
             "is_today": d == today,
             "tasks": days_map[d],
         })
@@ -279,9 +279,9 @@ async def onboard(
 ):
     errors: dict = {}
     if not pseudo or not (1 <= len(pseudo.strip()) <= 30):
-        errors["error_pseudo"] = "Le pseudo doit faire entre 1 et 30 caractères."
+        errors["error_pseudo"] = "Name must be between 1 and 30 characters."
     if hours_per_day is None or not (0.5 <= hours_per_day <= 12):
-        errors["error_hours"] = "Les heures doivent être entre 0,5 et 12."
+        errors["error_hours"] = "Hours must be between 0.5 and 12."
     if errors:
         return _t(request, "onboard.html", errors)
 
@@ -312,9 +312,9 @@ async def add_spot(
 
     existing_spots = list(db.exec(select(Spot).where(Spot.user_id == user.id)).all())
     if not name or not (1 <= len(name) <= 40):
-        spot_error = "Le nom doit faire entre 1 et 40 caractères."
+        spot_error = "Name must be between 1 and 40 characters."
     elif len(existing_spots) >= 10:
-        spot_error = "Maximum 10 repaires."
+        spot_error = "Maximum 10 haunts."
     else:
         n = len(existing_spots)
         angle = (n * 137.5) % 360
@@ -504,10 +504,10 @@ async def complete_task(
     ctx = _full_ctx(user, db, today)
 
     if has_ghost:
-        toast_msg = f"🔥 Le démon de {task.subject} a été chassé ! +{xp_result.xp_earned} XP"
+        toast_msg = f"🔥 The {task.subject} demon has been banished! +{xp_result.xp_earned} XP"
         toast_class = "exorcism"
     else:
-        toast_msg = f"✅ {task.subject} accompli ! +{xp_result.xp_earned} XP"
+        toast_msg = f"✅ {task.subject} complete! +{xp_result.xp_earned} XP"
         toast_class = ""
 
     plan_html = _t(request, "fragments/plan.html", ctx).body.decode()
@@ -706,7 +706,7 @@ async def join_group(
     group_error: Optional[str] = None
 
     if not group:
-        group_error = f"Aucun groupe avec le code « {code} »."
+        group_error = f"No group found with code « {code} »."
     else:
         already = db.exec(
             select(GroupMember).where(

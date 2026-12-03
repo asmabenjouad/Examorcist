@@ -15,9 +15,9 @@ GHOST_DIFFICULTY_RANK = {
 
 GHOST_KINDS = {
     "facile": ("👻", "Spectre"),
-    "moyen": ("👻", "Fantôme"),
+    "moyen": ("👻", "Phantom"),
     "difficile": ("🧟", "Ghoul"),
-    "cauchemar": ("💀", "Démon"),
+    "cauchemar": ("💀", "Demon"),
 }
 
 

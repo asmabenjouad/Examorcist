@@ -6,7 +6,7 @@ import math
 from dataclasses import dataclass
 from typing import Optional
 
-STAGE_NAMES = ["Petite lueur", "Fantôme", "Spectre", "Banshee", "Roi des ombres"]
+STAGE_NAMES = ["Tiny Flicker", "Phantom", "Spectre", "Banshee", "Shadow King"]
 EXORCISM_XP_MULTIPLIERS = {
     "facile": 0.5,
     "moyen": 1,

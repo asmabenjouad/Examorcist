@@ -26,20 +26,20 @@ class GraceResult:
 QUEST_CATALOGUE: list[QuestDefinition] = [
     QuestDefinition(
         quest_type="contemplation",
-        label_fr="Contemplation silencieuse",
-        description_fr="5 minutes sans téléphone, les yeux ouverts sur le monde. Le bouton s'activera à la fin.",
+        label_fr="Silent Contemplation",
+        description_fr="5 minutes without your phone, eyes open to the world. The button will unlock when time is up.",
         duration_seconds=300,
     ),
     QuestDefinition(
         quest_type="photo",
-        label_fr="Chasse aux indices",
-        description_fr="Prends en photo quelque chose de rouge, très ancien, un reflet ou une porte. La photo sert de preuve.",
+        label_fr="Clue Hunt",
+        description_fr="Photograph something red, very old, a reflection, or a door. The photo serves as proof.",
         duration_seconds=None,
     ),
     QuestDefinition(
         quest_type="lecture",
-        label_fr="Révision en chemin",
-        description_fr="Relis une fiche ou tes notes pendant le trajet. Coche quand c'est fait.",
+        label_fr="Study on the Go",
+        description_fr="Review a flashcard or your notes on the way. Check when done.",
         duration_seconds=None,
     ),
 ]

@@ -43,6 +43,8 @@
                   hx-post="/tasks/{{ task.task_id }}/done"
                   hx-target="#plan"
                   hx-swap="outerHTML"
+                  data-sound="sword"
+                  hx-on::after-request="if(event.detail.successful){ var m=document.createElement('div'); m.className='mission-accomplie'; m.textContent='mission acomplie'; this.closest('.plan-task').appendChild(m); setTimeout(function(){m.remove();},2000); }"
                   aria-label="Marquer {{ task.subject }} comme terminé">
             ✓
           </button>

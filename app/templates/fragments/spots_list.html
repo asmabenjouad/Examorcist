@@ -25,6 +25,7 @@
   {% endif %}
 
   <form hx-post="/spots" hx-target="#spots-list" hx-swap="outerHTML"
+        data-sound="place"
         style="margin-top:0.75rem;display:flex;gap:0.5rem;"
         aria-label="Ajouter un repaire">
     <input type="text" name="name" placeholder="Bibliothèque, café…"

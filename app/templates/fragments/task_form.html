@@ -1,5 +1,6 @@
 <form hx-post="/tasks" hx-target="#plan" hx-swap="outerHTML"
       hx-on::after-request="if(event.detail.successful) this.reset()"
+      data-sound="ghost"
       aria-label="Formulaire nouvelle mission">
 
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">

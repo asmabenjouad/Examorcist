@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/static/app.css"/>
   <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+  <script src="/static/sound.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body class="{{ 'theme-' + user.active_theme if user and user.active_theme else '' }}">
@@ -26,6 +27,14 @@
   <div class="header-user">
     <span>🧙 <strong>{{ user.pseudo }}</strong></span>
     <span class="souls-count">🪙 {{ user.souls }} âmes</span>
+    <button id="mute-btn"
+            class="btn btn-sm"
+            aria-label="Couper le son"
+            aria-pressed="false"
+            onclick="SoundEngine.toggleMute(this)"
+            style="font-size:0.82rem;padding:0.18rem 0.55rem;">
+      🔇 Mute
+    </button>
   </div>
   {% endif %}
 </header>

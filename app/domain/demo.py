@@ -39,19 +39,19 @@ def get_demo_data(today: date) -> DemoData:
     Includes one task already 2 days overdue at the library → ghost level 2.
     """
     spots = [
-        DemoSpot(name="Bibliothèque",  position_x=0.2, position_y=0.3),
-        DemoSpot(name="Café du coin",  position_x=0.75, position_y=0.25),
-        DemoSpot(name="Salle B204",    position_x=0.5, position_y=0.75),
+        DemoSpot(name="Library",      position_x=0.2, position_y=0.3),
+        DemoSpot(name="Corner Café",  position_x=0.75, position_y=0.25),
+        DemoSpot(name="Room B204",    position_x=0.5, position_y=0.75),
     ]
 
     tasks = [
-        # Overdue task — was due 2 days ago → ghost level 2 at Bibliothèque
+        # Overdue task — was due 2 days ago → ghost level 2 at Library
         DemoTask(
             subject="Maths",
             task_type="TD",
             deadline_offset_days=-2,
             duration_hours=2.0,
-            spot_index=0,       # Bibliothèque
+            spot_index=0,       # Library
             missed=2,
         ),
         # Upcoming exam boss
@@ -63,21 +63,21 @@ def get_demo_data(today: date) -> DemoData:
             spot_index=0,
         ),
         DemoTask(
-            subject="Physique",
+            subject="Physics",
             task_type="Révision",
             deadline_offset_days=3,
             duration_hours=1.5,
             spot_index=1,       # Café
         ),
         DemoTask(
-            subject="Informatique",
+            subject="Computer Science",
             task_type="Projet",
             deadline_offset_days=7,
             duration_hours=4.0,
-            spot_index=2,       # Salle B204
+            spot_index=2,       # Room B204
         ),
         DemoTask(
-            subject="Physique",
+            subject="Physics",
             task_type="Devoir",
             deadline_offset_days=2,
             duration_hours=1.0,

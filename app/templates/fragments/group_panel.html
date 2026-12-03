@@ -4,31 +4,31 @@
      hx-trigger="every 10s"
      hx-swap="outerHTML"
      {% endif %}
-     aria-label="Mode groupe">
-  <div class="card-title">👥 Mode groupe</div>
+     aria-label="Group mode">
+  <div class="card-title">👥 Group Mode</div>
 
   {% if not group %}
   <!-- Join or create -->
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
     <form hx-post="/groups" hx-target="#group-panel" hx-swap="outerHTML"
-          aria-label="Créer un groupe">
+          aria-label="Create a group">
       <div class="form-group">
-        <label for="group_name">Nom du groupe</label>
+        <label for="group_name">Group name</label>
         <input type="text" id="group_name" name="name" required maxlength="40"
-               placeholder="ex. Les Revenants"/>
+               placeholder="e.g. The Revenants"/>
       </div>
-      <button type="submit" class="btn btn-primary btn-sm w-full">✨ Créer</button>
+      <button type="submit" class="btn btn-primary btn-sm w-full">✨ Create</button>
     </form>
 
     <form hx-post="/groups/join" hx-target="#group-panel" hx-swap="outerHTML"
-          aria-label="Rejoindre un groupe">
+          aria-label="Join a group">
       <div class="form-group">
-        <label for="group_code">Code du groupe</label>
+        <label for="group_code">Group code</label>
         <input type="text" id="group_code" name="code" required
                maxlength="6" minlength="6" placeholder="ABC123"
                style="text-transform:uppercase"/>
       </div>
-      <button type="submit" class="btn btn-sm w-full">🔑 Rejoindre</button>
+      <button type="submit" class="btn btn-sm w-full">🔑 Join</button>
     </form>
   </div>
   {% if group_error %}
@@ -38,26 +38,26 @@
   {% else %}
   <!-- Group dashboard -->
   <div style="margin-bottom:0.5rem">
-    <span style="font-size:0.85rem;color:var(--text-muted)">Groupe :</span>
+    <span style="font-size:0.85rem;color:var(--text-muted)">Group:</span>
     <strong>{{ group.name }}</strong>
     <span style="font-size:0.78rem;color:var(--accent3);margin-left:0.5rem">
-      Code : <code>{{ group.code }}</code>
+      Code: <code>{{ group.code }}</code>
     </span>
   </div>
 
   <!-- Weekly challenge -->
   <div style="margin-bottom:0.75rem">
     <div style="font-size:0.85rem;font-weight:700">
-      🏆 Défi de la semaine — {{ weekly_hours | round(1) }}h / {{ group.weekly_goal_hours }}h
+      🏆 Weekly Challenge — {{ weekly_hours | round(1) }}h / {{ group.weekly_goal_hours }}h
     </div>
-    <div class="group-progress-bar" aria-label="Progression collective {{ (weekly_progress * 100) | int }}%">
+    <div class="group-progress-bar" aria-label="Collective progress {{ (weekly_progress * 100) | int }}%">
       <div class="group-progress-fill" style="width:{{ (weekly_progress * 100) | int }}%"></div>
     </div>
   </div>
 
   <!-- Leaderboard -->
   <div>
-    <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.25rem">Classement</div>
+    <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.25rem">Leaderboard</div>
     {% for member in ranked_members %}
     <div class="group-member">
       <span>{{ loop.index }}. {{ member.pseudo }}</span>

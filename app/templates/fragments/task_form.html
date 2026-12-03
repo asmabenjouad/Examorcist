@@ -1,33 +1,33 @@
 <form hx-post="/tasks" hx-target="#plan" hx-swap="outerHTML"
       hx-on::after-request="if(event.detail.successful) this.reset()"
       data-sound="ghost"
-      aria-label="Formulaire nouvelle mission">
+      aria-label="New mission form">
 
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
     <div class="form-group">
-      <label for="subject">Matière</label>
+      <label for="subject">Subject</label>
       <input type="text" id="subject" name="subject" required
-             maxlength="60" placeholder="ex. Maths, Physique…"/>
+             maxlength="60" placeholder="e.g. Maths, Physics…"/>
     </div>
 
     <div class="form-group">
       <label for="task_type">Type</label>
       <select id="task_type" name="task_type" required>
-        <option value="TD">TD</option>
-        <option value="Devoir">Devoir</option>
-        <option value="Examen">Examen</option>
-        <option value="Projet">Projet</option>
-        <option value="Révision">Révision</option>
+        <option value="TD">Tutorial</option>
+        <option value="Devoir">Assignment</option>
+        <option value="Examen">Exam</option>
+        <option value="Projet">Project</option>
+        <option value="Révision">Revision</option>
       </select>
     </div>
 
     <div class="form-group">
-      <label for="deadline">Échéance</label>
+      <label for="deadline">Deadline</label>
       <input type="date" id="deadline" name="deadline" required/>
     </div>
 
     <div class="form-group">
-      <label for="duration_hours">Durée (heures)</label>
+      <label for="duration_hours">Duration (hours)</label>
       <select id="duration_hours" name="duration_hours" required>
         {% for h in [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8] %}
         <option value="{{ h }}" {% if h == 2 %}selected{% endif %}>{{ h }}h</option>
@@ -36,18 +36,18 @@
     </div>
 
     <div class="form-group">
-      <label for="difficulty">Difficulté</label>
+      <label for="difficulty">Difficulty</label>
       <select id="difficulty" name="difficulty" required>
-        <option value="facile">Facile</option>
-        <option value="moyen" selected>Moyen</option>
-        <option value="difficile">Difficile</option>
-        <option value="cauchemar">Cauchemar</option>
+        <option value="facile">Easy</option>
+        <option value="moyen" selected>Medium</option>
+        <option value="difficile">Hard</option>
+        <option value="cauchemar">Nightmare</option>
       </select>
     </div>
   </div>
 
   <div class="form-group">
-    <label for="spot_id">Lieu</label>
+    <label for="spot_id">Haunt</label>
     <select id="spot_id" name="spot_id">
       <option value="">Auto (rotation)</option>
       {% for spot in spots %}
@@ -61,6 +61,6 @@
   {% endif %}
 
   <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.25rem">
-    ➕ Ajouter la mission
+    ➕ Add Mission
   </button>
 </form>

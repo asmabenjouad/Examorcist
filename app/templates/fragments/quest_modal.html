@@ -3,7 +3,7 @@
      onclick="if(event.target===this) this.remove()">
   <div class="modal-box">
     <button class="modal-close" onclick="document.getElementById('quest-overlay').remove()"
-            aria-label="Fermer la quête">✕</button>
+            aria-label="Close quest">✕</button>
 
     <div class="modal-title">✦ {{ quest.label_fr }}</div>
     <p class="modal-desc">{{ quest.description_fr }}</p>
@@ -15,12 +15,12 @@
           enctype="multipart/form-data"
           hx-encoding="multipart/form-data"
           {% endif %}
-          aria-label="Valider la quête {{ quest.label_fr }}">
+          aria-label="Complete quest {{ quest.label_fr }}">
 
       {% if quest.quest_type == 'contemplation' %}
         <div class="timer-display" id="relic-timer-display">05:00</div>
         <button type="submit" class="btn btn-primary w-full" id="relic-confirm-btn">
-          C'est fait !
+          Done!
         </button>
         <script>
           startRelicTimer({{ quest.duration_seconds }}, 'relic-confirm-btn', 'relic-timer-display');
@@ -28,22 +28,22 @@
 
       {% elif quest.quest_type == 'photo' %}
         <div class="form-group">
-          <label for="relic-photo">Ta photo (preuve)</label>
+          <label for="relic-photo">Your photo (proof)</label>
           <input type="file" id="relic-photo" name="photo"
                  accept="image/*" required aria-describedby="photo-hint"/>
           <div id="photo-hint" class="text-muted" style="font-size:0.78rem;margin-top:0.2rem">
-            Max 5 Mo. La photo n'est pas analysée, elle compte comme preuve.
+            Max 5 MB. The photo is not analysed — it counts as proof.
           </div>
         </div>
-        <button type="submit" class="btn btn-primary w-full">📸 Envoyer la photo</button>
+        <button type="submit" class="btn btn-primary w-full">📸 Submit photo</button>
 
       {% elif quest.quest_type == 'lecture' %}
         <div class="form-group" style="display:flex;align-items:center;gap:0.5rem">
           <input type="checkbox" id="relic-check" name="done" value="1" required
                  style="width:auto"/>
-          <label for="relic-check" style="margin:0">J'ai relu une fiche pendant le trajet</label>
+          <label for="relic-check" style="margin:0">I reviewed a flashcard on the way</label>
         </div>
-        <button type="submit" class="btn btn-primary w-full">✅ Valider</button>
+        <button type="submit" class="btn btn-primary w-full">✅ Confirm</button>
       {% endif %}
 
     </form>
@@ -53,13 +53,13 @@
 <div class="modal-overlay" id="quest-overlay"
      onclick="this.remove()">
   <div class="modal-box" style="text-align:center">
-    <div class="modal-title">✨ Quête accomplie !</div>
+    <div class="modal-title">✨ Quest complete!</div>
     <p style="margin:0.75rem 0;color:var(--success)">
-      +30 minutes de grâce accordées à votre mission la plus urgente.
+      +30 grace minutes granted to your most urgent mission.
     </p>
     <button class="btn btn-primary"
             onclick="document.getElementById('quest-overlay').remove()">
-      Fermer
+      Close
     </button>
   </div>
 </div>
@@ -67,13 +67,13 @@
 <div class="modal-overlay" id="quest-overlay"
      onclick="this.remove()">
   <div class="modal-box" style="text-align:center">
-    <div class="modal-title">🛡 Repaire déjà protégé</div>
+    <div class="modal-title">🛡 Haunt already protected</div>
     <p style="margin:0.75rem 0;color:var(--text-muted)">
-      Toutes vos missions dans ce repaire ont déjà 60 minutes de grâce.
+      All missions at this haunt already have 60 grace minutes.
     </p>
     <button class="btn btn-primary"
             onclick="document.getElementById('quest-overlay').remove()">
-      Fermer
+      Close
     </button>
   </div>
 </div>

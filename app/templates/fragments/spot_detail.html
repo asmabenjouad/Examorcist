@@ -3,7 +3,7 @@
   <div class="card-title">
     🏚 {{ spot.name }}
     {% if ghost_level and ghost_level > 0 %}
-    <span aria-label="{{ ghost_name }} de niveau {{ ghost_level }} à {{ spot.name }}">{{ ghost_emoji * ghost_level }}</span>
+    <span aria-label="{{ ghost_name }} level {{ ghost_level }} at {{ spot.name }}">{{ ghost_emoji * ghost_level }}</span>
     {% endif %}
   </div>
 
@@ -13,28 +13,28 @@
       <div class="plan-task-info">
         <div class="task-subject">{{ task.subject }} <span style="font-size:0.78rem;color:var(--text-muted)">· {{ task.task_type }}</span></div>
         <div class="task-meta">
-          {{ task.duration_hours }}h · Échéance {{ task.deadline.strftime('%d/%m/%Y') }}
+          {{ task.duration_hours }}h · Deadline {{ task.deadline.strftime('%m/%d/%Y') }}
           {% if task.overdue_warning %}<span class="text-warning"> ⚠️</span>{% endif %}
           {% if task.grace_minutes > 0 %}
-          <span style="color:var(--success);font-size:0.78rem"> 🛡 +{{ task.grace_minutes }}min de grâce</span>
+          <span style="color:var(--success);font-size:0.78rem"> 🛡 +{{ task.grace_minutes }}min grace</span>
           {% endif %}
         </div>
         {% if task.ghost_level > 0 %}
-        <div class="task-ghost" aria-label="{{ task.ghost_name }} de niveau {{ task.ghost_level }} à {{ spot.name }}">
-          {{ task.ghost_emoji }} {{ task.ghost_level }} niveau{% if task.ghost_level > 1 %}x{% endif %} — un {{ task.ghost_name }} hante {{ spot.name }}. Termine cette mission pour l'exorciser.
+        <div class="task-ghost" aria-label="{{ task.ghost_name }} level {{ task.ghost_level }} at {{ spot.name }}">
+          {{ task.ghost_emoji }} level {{ task.ghost_level }} — a {{ task.ghost_name }} haunts {{ spot.name }}. Complete this mission to exorcise it.
         </div>
         {% endif %}
       </div>
     </div>
     {% endfor %}
   {% else %}
-    <p class="text-muted" style="font-size:0.85rem">Aucune mission planifiée ici.</p>
+    <p class="text-muted" style="font-size:0.85rem">No missions scheduled here.</p>
   {% endif %}
 
   <button class="btn btn-sm" style="margin-top:0.5rem"
           onclick="this.closest('#spot-detail').innerHTML=''"
-          aria-label="Fermer le détail du repaire">
-    Fermer
+          aria-label="Close haunt detail">
+    Close
   </button>
 </div>
 {% endif %}

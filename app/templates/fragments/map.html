@@ -10,23 +10,23 @@
 {% endfor %}
 {% set map_state.selected_id = map_state.first_haunted if map_state.first_haunted is not none else map_state.first_id %}
 <div class="card">
-  <div class="card-title">🗺 Carte hantée</div>
+  <div class="card-title">🗺 Haunted Map</div>
   <div id="haunted-map-layout" class="haunted-map-layout" data-default-spot="{{ map_state.selected_id or '' }}">
     <div class="haunted-map-main">
       <div class="map-container">
         {{ map_svg | safe }}
       </div>
     </div>
-    <aside class="map-preview" aria-label="Aperçu du lieu sélectionné" aria-live="polite">
+    <aside class="map-preview" aria-label="Selected haunt preview" aria-live="polite">
       {% if spots %}
         {% for spot in spots %}
         {% set location_name = spot.name|lower %}
         {% set location_icon = "📍" %}
         {% if "bibli" in location_name or "library" in location_name %}
           {% set location_icon = "📚" %}
-        {% elif "café" in location_name or "cafe" in location_name %}
+        {% elif "café" in location_name or "cafe" in location_name or "coffee" in location_name %}
           {% set location_icon = "☕" %}
-        {% elif "salle" in location_name or "cours" in location_name or "amphi" in location_name or "classe" in location_name %}
+        {% elif "salle" in location_name or "cours" in location_name or "amphi" in location_name or "classe" in location_name or "room" in location_name or "hall" in location_name %}
           {% set location_icon = "🏫" %}
         {% endif %}
         {% set mission = namespace(task=none, days=-1) %}
@@ -44,10 +44,10 @@
             {% endfor %}
           {% endfor %}
         {% endif %}
-        {% set difficulty_name = "moyenne" %}
-        {% if spot.ghost_name == "Spectre" %}{% set difficulty_name = "facile" %}
-        {% elif spot.ghost_name == "Ghoul" %}{% set difficulty_name = "difficile" %}
-        {% elif spot.ghost_name == "Démon" %}{% set difficulty_name = "cauchemar" %}
+        {% set difficulty_name = "medium" %}
+        {% if spot.ghost_name == "Spectre" %}{% set difficulty_name = "easy" %}
+        {% elif spot.ghost_name == "Ghoul" %}{% set difficulty_name = "hard" %}
+        {% elif spot.ghost_name == "Démon" or spot.ghost_name == "Demon" %}{% set difficulty_name = "nightmare" %}
         {% endif %}
         <article class="map-preview-item" data-spot-preview="{{ spot.id }}" data-level="{{ spot.ghost_level }}"
                  {% if spot.id != map_state.selected_id %}hidden aria-hidden="true"{% else %}aria-hidden="false"{% endif %}>
@@ -57,38 +57,38 @@
             <span class="map-preview-demon-icon" aria-hidden="true">{{ spot.ghost_emoji }}</span>
             <div>
               <strong>{{ spot.ghost_name }}</strong>
-              <div class="text-muted">Mission {{ difficulty_name }}</div>
+              <div class="text-muted">{{ difficulty_name | capitalize }} mission</div>
             </div>
           </div>
           <div class="map-power-heading">
-            <h4>Puissance</h4>
-            <strong>Niveau {{ spot.ghost_level }} sur 5</strong>
+            <h4>Power</h4>
+            <strong>Level {{ spot.ghost_level }} of 5</strong>
           </div>
-          <div class="map-power" role="img" aria-label="Niveau {{ spot.ghost_level }} sur 5">
+          <div class="map-power" role="img" aria-label="Level {{ spot.ghost_level }} of 5">
             {% for segment in [1, 2, 3, 4, 5] %}
             <span class="map-power-segment{% if segment <= spot.ghost_level %} is-filled{% endif %}" aria-hidden="true"></span>
             {% endfor %}
           </div>
-          <h4>Si tu restes trop longtemps</h4>
+          <h4>If you linger too long</h4>
           <p class="map-preview-effect">
-            {% if spot.ghost_level == 1 %}Aucun malus.
-            {% elif spot.ghost_level == 2 %}Le fantôme grandit chaque jour.
-            {% elif spot.ghost_level == 3 %}Le temps de grâce est réduit.
-            {% elif spot.ghost_level == 4 %}Les reliques sont indisponibles.
-            {% else %}Lieu verrouillé jusqu'à l'exorcisme.
+            {% if spot.ghost_level == 1 %}No penalty.
+            {% elif spot.ghost_level == 2 %}The ghost grows stronger each day.
+            {% elif spot.ghost_level == 3 %}Grace time is reduced.
+            {% elif spot.ghost_level == 4 %}Relics become unavailable.
+            {% else %}Haunt locked until exorcism.
             {% endif %}
           </p>
-          <h4>Mission hantée</h4>
+          <h4>Haunted mission</h4>
           {% if mission.task %}
           <p class="map-preview-mission">
             <strong>{{ mission.task.subject }}</strong> · {{ mission.task.task_type }} —
-            {{ mission.days }} jour{% if mission.days != 1 %}s{% endif %} de retard
+            {{ mission.days }} day{% if mission.days != 1 %}s{% endif %} overdue
           </p>
           {% else %}
-          <p class="map-preview-mission text-muted">Aucune mission en retard.</p>
+          <p class="map-preview-mission text-muted">No overdue missions.</p>
           {% endif %}
           {% else %}
-          <p class="map-preview-effect">✨ Aucun fantôme ne hante ce lieu.</p>
+          <p class="map-preview-effect">✨ No ghost haunts this place.</p>
           {% endif %}
         </article>
         {% endfor %}
@@ -97,7 +97,7 @@
   </div>
   {% if not spots %}
   <p class="text-muted" style="font-size:0.85rem;margin-top:0.5rem">
-    Ajoutez des repaires pour voir la carte s'animer.
+    Add haunts to bring the map to life.
   </p>
   {% endif %}
 </div>

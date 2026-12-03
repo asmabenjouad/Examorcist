@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Examorcist — Exorcise tes examens 👻</title>
+  <title>Examorcist — Exorcise your exams 👻</title>
   <link rel="icon" type="image/svg+xml" href="/static/examorcit-icon.svg"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -26,10 +26,10 @@
   </div>
   <div class="header-user">
     <span>🧙 <strong>{{ user.pseudo }}</strong></span>
-    <span class="souls-count">🪙 {{ user.souls }} âmes</span>
+    <span class="souls-count">🪙 {{ user.souls }} souls</span>
     <button id="mute-btn"
             class="btn btn-sm"
-            aria-label="Couper le son"
+            aria-label="Mute sounds"
             aria-pressed="false"
             onclick="SoundEngine.toggleMute(this)"
             style="font-size:0.82rem;padding:0.18rem 0.55rem;">
@@ -40,23 +40,23 @@
 </header>
 
 {% if user %}
-<div class="demo-bar" role="toolbar" aria-label="Actions rapides">
+<div class="demo-bar" role="toolbar" aria-label="Quick actions">
   <button class="btn btn-sm"
           hx-post="/demo" hx-target="body" hx-swap="outerHTML">
-    🎃 Charger une démo
+    🎃 Load Demo
   </button>
   <button class="btn btn-sm"
-          data-confirm="Confirmer l'effacement ?"
+          data-confirm="Confirm reset?"
           hx-post="/reset" hx-target="body" hx-swap="outerHTML"
           hx-confirm="">
-    🗑 Tout effacer
+    🗑 Clear All
   </button>
 </div>
 {% endif %}
 
 <main class="layout" role="main">
   <!-- Left column -->
-  <aside class="col-left" aria-label="Panneau de l'examorciste">
+  <aside class="col-left" aria-label="Examorcist panel">
     <div id="bosses">
       {% include "fragments/bosses.html" %}
     </div>
@@ -71,13 +71,13 @@
   </aside>
 
   <!-- Right column -->
-  <section class="col-right" aria-label="Plan et carte">
+  <section class="col-right" aria-label="Map and schedule">
     <div id="map">
       {% include "fragments/map.html" %}
     </div>
 
     <div class="card">
-      <div class="card-title">✦ Nouvelle mission</div>
+      <div class="card-title">✦ New Mission</div>
       {% include "fragments/task_form.html" %}
     </div>
 
@@ -92,7 +92,7 @@
 <div id="spot-detail" aria-live="polite"></div>
 
 <!-- Quest modal -->
-<div id="quest-modal" role="dialog" aria-modal="true" aria-label="Mini-quête de relique"></div>
+<div id="quest-modal" role="dialog" aria-modal="true" aria-label="Relic mini-quest"></div>
 
 <!-- Toast container -->
 <div id="toast-container" aria-live="polite" aria-atomic="false"></div>

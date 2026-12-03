@@ -104,3 +104,21 @@ def test_done_tasks_skipped():
     result = schedule_tasks(tasks, SPOTS, 4.0, TODAY)
     assert len(result) == 1
     assert result[0].task_id == 2
+
+
+def test_task_longer_than_hours_per_day_does_not_loop_forever():
+    # task duration (8h) > hours_per_day (2h) — must terminate without OverflowError
+    tasks = [make_task(1, 10, 8.0)]
+    result = schedule_tasks(tasks, SPOTS, 2.0, TODAY)
+    assert len(result) == 1
+    assert result[0].scheduled_date == TODAY
+
+
+def test_multiple_tasks_longer_than_hours_per_day():
+    # three 6h tasks, only 4h/day — each gets its own day
+    tasks = [make_task(i, 20, 6.0) for i in range(1, 4)]
+    result = schedule_tasks(tasks, SPOTS, 4.0, TODAY)
+    assert len(result) == 3
+    dates = [r.scheduled_date for r in result]
+    # each task falls on a different day
+    assert len(set(dates)) == 3

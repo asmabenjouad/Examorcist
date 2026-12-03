@@ -31,21 +31,18 @@
             <span class="text-warning"> ⚠️ Dépasse l'échéance ({{ task.deadline.strftime('%d/%m') }})</span>
             {% endif %}
           </div>
+          {% if task.ghost_level and task.ghost_level > 0 %}
+          <span class="task-ghost" aria-label="{{ task.ghost_name }} de niveau {{ task.ghost_level }} à {{ task.spot_name }}">
+            {{ task.ghost_emoji }} {{ task.ghost_level }} niveau{% if task.ghost_level > 1 %}x{% endif %} — un {{ task.ghost_name }} hante {{ task.spot_name }}. Termine cette mission pour l'exorciser.
+          </span>
+          {% endif %}
         </div>
-
-        {% if task.ghost_level and task.ghost_level > 0 %}
-        <span class="task-ghost" aria-label="{{ task.ghost_level }} démon(s)">
-          {{ "👻" * task.ghost_level }}
-        </span>
-        {% endif %}
 
         <div class="task-done-btn">
           <button class="btn btn-sm btn-primary"
                   hx-post="/tasks/{{ task.task_id }}/done"
                   hx-target="#plan"
                   hx-swap="outerHTML"
-                  hx-on::before-request="SoundEngine.sword()"
-                  hx-on::after-request="if(event.detail.successful){ const m=document.createElement('div'); m.className='mission-accomplie'; m.textContent='mission acomplie'; this.closest('.plan-task').appendChild(m); setTimeout(()=>m.remove(),2000); }"
                   aria-label="Marquer {{ task.subject }} comme terminé">
             ✓
           </button>

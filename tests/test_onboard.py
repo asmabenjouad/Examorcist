@@ -52,7 +52,7 @@ def test_get_root_shows_onboard(client: TestClient):
     """/ without a session cookie shows the onboarding form."""
     response = client.get("/")
     assert response.status_code == 200
-    assert "Examorcit" in response.text
+    assert "Examorcist" in response.text
 
 
 def test_onboard_valid_redirects_to_home(client: TestClient):

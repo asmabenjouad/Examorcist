@@ -4,11 +4,19 @@ from datetime import date
 
 import pytest
 
-from app.domain.ghosts import GhostState, compute_ghost_level, list_active_ghosts
+from app.domain.game import calculate_xp
+from app.domain.ghosts import (
+    GhostState,
+    compute_ghost_level,
+    ghost_kind,
+    list_active_ghosts,
+    summarize_spot_ghosts,
+)
 from app.domain.scheduler import TaskInput
 
 
 TODAY = date(2024, 10, 28)
+DIFFICULTIES = ("facile", "moyen", "difficile", "cauchemar")
 
 
 def test_no_missed_no_overdue():
@@ -70,3 +78,72 @@ def test_done_task_no_ghost():
     ]
     ghosts = list_active_ghosts(tasks, {1: "Bibli"}, TODAY)
     assert len(ghosts) == 0
+
+
+@pytest.mark.parametrize(
+    ("difficulty", "expected"),
+    [("facile", 1), ("moyen", 2), ("difficile", 3), ("cauchemar", 4)],
+)
+def test_difficulty_changes_two_day_ghost_level(difficulty, expected):
+    level = compute_ghost_level(
+        missed=0,
+        deadline=date(2024, 10, 26),
+        today=TODAY,
+        grace_minutes=0,
+        difficulty=difficulty,
+    )
+    assert level == expected
+
+
+@pytest.mark.parametrize("difficulty", DIFFICULTIES)
+def test_zero_delay_never_creates_ghost_for_any_difficulty(difficulty):
+    level = compute_ghost_level(
+        missed=0,
+        deadline=date(2024, 11, 5),
+        today=TODAY,
+        grace_minutes=0,
+        difficulty=difficulty,
+    )
+    assert level == 0
+
+
+def test_difficulty_adjusted_ghost_level_is_capped_at_five():
+    for difficulty in DIFFICULTIES:
+        level = compute_ghost_level(
+            missed=10,
+            deadline=date(2024, 11, 5),
+            today=TODAY,
+            grace_minutes=0,
+            difficulty=difficulty,
+        )
+        assert level == 5
+
+
+@pytest.mark.parametrize(
+    ("difficulty", "expected"),
+    [
+        ("facile", ("👻", "Spectre")),
+        ("moyen", ("👻", "Fantôme")),
+        ("difficile", ("🧟", "Ghoul")),
+        ("cauchemar", ("💀", "Démon")),
+    ],
+)
+def test_ghost_kind_matches_difficulty(difficulty, expected):
+    assert ghost_kind(difficulty) == expected
+
+
+def test_spot_uses_hardest_species_and_sums_levels_capped_at_five():
+    ghosts = [
+        GhostState(task_id=1, spot_id=1, spot_name="Bibli", level=2, difficulty="facile"),
+        GhostState(task_id=2, spot_id=1, spot_name="Bibli", level=3, difficulty="difficile"),
+        GhostState(task_id=3, spot_id=1, spot_name="Bibli", level=4, difficulty="moyen"),
+    ]
+    assert summarize_spot_ghosts(ghosts)[1] == (5, "🧟", "Ghoul")
+
+
+@pytest.mark.parametrize(
+    ("difficulty", "expected"),
+    [("facile", 28), ("moyen", 35), ("difficile", 43), ("cauchemar", 50)],
+)
+def test_exorcism_bonus_uses_difficulty_multiplier(difficulty, expected):
+    assert calculate_xp(0, False, False, True, difficulty) == expected

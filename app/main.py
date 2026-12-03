@@ -8,22 +8,26 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
-from fastapi import Depends, FastAPI, Form, Request, UploadFile
+from fastapi import Depends, FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlmodel import Session, select
 
 from app.domain import demo as demo_module
-from app.domain import game, groups
-from app.domain.ghosts import GhostState, list_active_ghosts
+from app.domain import game
+from app.domain.ghosts import (
+    GHOST_DIFFICULTY_RANK,
+    GhostState,
+    ghost_kind,
+    list_active_ghosts,
+    summarize_spot_ghosts,
+)
 from app.domain.loot import CATALOGUE
 from app.domain.relics import QUEST_CATALOGUE, apply_grace, pick_quest
 from app.domain.scheduler import SpotInput, TaskInput, schedule_tasks
 from app.models import (
     Ghost,
-    Group,
-    GroupMember,
     Inventory,
     LootItem,
     Relic,
@@ -94,6 +98,7 @@ def _build_task_inputs(tasks: list[Task]) -> list[TaskInput]:
             done=t.done,
             missed=t.missed,
             grace_minutes=t.grace_minutes,
+            difficulty=t.difficulty,
         )
         for t in tasks
     ]
@@ -101,14 +106,6 @@ def _build_task_inputs(tasks: list[Task]) -> list[TaskInput]:
 
 def _build_spot_inputs(spots: list[Spot]) -> list[SpotInput]:
     return [SpotInput(id=s.id, name=s.name) for s in spots]
-
-
-def _spot_ghost_levels(ghost_states: list[GhostState]) -> dict[int, int]:
-    """spot_id → max ghost level at that spot."""
-    result: dict[int, int] = {}
-    for g in ghost_states:
-        result[g.spot_id] = max(result.get(g.spot_id, 0), g.level)
-    return result
 
 
 # ---------------------------------------------------------------------------
@@ -124,17 +121,19 @@ def _full_ctx(user: User, db: Session, today: date) -> dict:
     task_inputs = _build_task_inputs(tasks_db)
     spot_name_map = {s.id: s.name for s in spots_db}
     ghost_states = list_active_ghosts(task_inputs, spot_name_map, today)
-    ghost_by_spot = _spot_ghost_levels(ghost_states)
+    ghost_by_spot = summarize_spot_ghosts(ghost_states)
 
     # --- Spots with ghost levels (used in spots_list + task_form) ---
     # We use a simple namespace object so templates access .id, .name, .ghost_level
     class SpotView:
-        def __init__(self, spot: Spot, ghost_level: int) -> None:
+        def __init__(self, spot: Spot, ghost_summary: tuple[int, str, str] | None) -> None:
             self.id = spot.id
             self.name = spot.name
-            self.ghost_level = ghost_level
+            self.ghost_level, self.ghost_emoji, self.ghost_name = (
+                ghost_summary or (0, "👻", "Fantôme")
+            )
 
-    spots_view = [SpotView(s, ghost_by_spot.get(s.id, 0)) for s in spots_db]
+    spots_view = [SpotView(s, ghost_by_spot.get(s.id)) for s in spots_db]
 
     # --- Creature ---
     level = game.compute_level(user.xp)
@@ -147,7 +146,7 @@ def _full_ctx(user: User, db: Session, today: date) -> dict:
     # --- Plan ---
     spot_inputs = _build_spot_inputs(spots_db)
     scheduled = schedule_tasks(task_inputs, spot_inputs, user.hours_per_day, today)
-    ghost_by_task = {g.task_id: g.level for g in ghost_states}
+    ghost_by_task = {g.task_id: g for g in ghost_states}
 
     days_map: dict[date, list] = {}
     for st in scheduled:
@@ -156,7 +155,11 @@ def _full_ctx(user: User, db: Session, today: date) -> dict:
     plan_days = []
     for d in sorted(days_map.keys()):
         for st in days_map[d]:
-            st.__dict__["ghost_level"] = ghost_by_task.get(st.task_id, 0)
+            task_ghost = ghost_by_task.get(st.task_id)
+            st.__dict__["ghost_level"] = task_ghost.level if task_ghost else 0
+            st.__dict__["ghost_emoji"], st.__dict__["ghost_name"] = ghost_kind(
+                task_ghost.difficulty if task_ghost else "moyen"
+            )
         plan_days.append({
             "date": d,
             "label": f"{DAYS_FR[d.weekday()]} {d.strftime('%d/%m')}",
@@ -169,7 +172,15 @@ def _full_ctx(user: User, db: Session, today: date) -> dict:
         SpotRender(id=s.id, name=s.name, position_x=s.position_x, position_y=s.position_y)
         for s in spots_db
     ]
-    ghost_renders = [GhostRender(spot_id=g.spot_id, level=g.level) for g in ghost_states]
+    ghost_renders = [
+        GhostRender(
+            spot_id=spot_id,
+            level=summary[0],
+            emoji=summary[1],
+            kind=summary[2],
+        )
+        for spot_id, summary in ghost_by_spot.items()
+    ]
     relic_renders = [RelicRender(id=r.id, spot_id=r.spot_id) for r in relics_db if not r.completed]
     map_svg = render_map(spot_renders, ghost_renders, relic_renders)
 
@@ -193,31 +204,6 @@ def _full_ctx(user: User, db: Session, today: date) -> dict:
 
     loot_items = [LootView(item, item.slug in owned_slugs) for item in all_loot]
 
-    # --- Group ---
-    membership = db.exec(
-        select(GroupMember).where(GroupMember.user_id == user.id)
-    ).first()
-    group = db.get(Group, membership.group_id) if membership else None
-    ranked_members: list = []
-    weekly_hours = 0.0
-    weekly_progress = 0.0
-
-    if group:
-        members_db = list(db.exec(select(GroupMember).where(GroupMember.group_id == group.id)).all())
-        member_inputs = []
-        for m in members_db:
-            u = db.get(User, m.user_id)
-            member_inputs.append(
-                groups.MemberInput(
-                    user_id=m.user_id,
-                    pseudo=u.pseudo if u else "?",
-                    hours_this_week=m.hours_this_week,
-                )
-            )
-        weekly_hours = sum(mi.hours_this_week for mi in member_inputs)
-        weekly_progress = groups.compute_weekly_progress(member_inputs, group.weekly_goal_hours)
-        ranked_members = groups.rank_members(member_inputs)
-
     return {
         "user": user,
         # spots_view is used by spots_list.html AND task_form.html
@@ -231,21 +217,16 @@ def _full_ctx(user: User, db: Session, today: date) -> dict:
         "xp_percent": user.xp % 100,
         "souls": user.souls,
         "scared": len(ghost_states) > 0,
+        "ghost_count": len(ghost_states),
         # plan
         "plan_days": plan_days,
         # map
         "map_svg": map_svg,
         # loot
         "loot_items": loot_items,
-        # group
-        "group": group,
-        "weekly_hours": weekly_hours,
-        "weekly_progress": weekly_progress,
-        "ranked_members": ranked_members,
         # optional error keys — always present so templates never get UndefinedError
         "spot_error": None,
         "task_error": None,
-        "group_error": None,
     }
 
 
@@ -378,7 +359,10 @@ async def spot_tasks(
     ).all())
     task_inputs = _build_task_inputs(tasks_db)
     ghost_states = list_active_ghosts(task_inputs, {spot.id: spot.name}, _today())
-    ghost_level = max((g.level for g in ghost_states), default=0)
+    ghost_summary = summarize_spot_ghosts(ghost_states).get(
+        spot.id, (0, "👻", "Fantôme")
+    )
+    ghost_by_task = {g.task_id: g for g in ghost_states}
 
     scheduled = schedule_tasks(
         task_inputs, [SpotInput(id=spot.id, name=spot.name)], user.hours_per_day, _today()
@@ -386,7 +370,7 @@ async def spot_tasks(
     sched_map = {s.task_id: s for s in scheduled}
 
     class TaskView:
-        def __init__(self, t: Task, overdue: bool) -> None:
+        def __init__(self, t: Task, overdue: bool, ghost: GhostState | None) -> None:
             self.id = t.id
             self.subject = t.subject
             self.task_type = t.task_type
@@ -394,15 +378,25 @@ async def spot_tasks(
             self.duration_hours = t.duration_hours
             self.grace_minutes = t.grace_minutes
             self.overdue_warning = overdue
+            self.ghost_level = ghost.level if ghost else 0
+            self.ghost_emoji, self.ghost_name = ghost_kind(
+                ghost.difficulty if ghost else "moyen"
+            )
 
     spot_tasks_view = [
-        TaskView(t, sched_map[t.id].overdue_warning if t.id in sched_map else False)
+        TaskView(
+            t,
+            sched_map[t.id].overdue_warning if t.id in sched_map else False,
+            ghost_by_task.get(t.id),
+        )
         for t in tasks_db
     ]
     return _t(request, "fragments/spot_detail.html", {
         "spot": spot,
         "spot_tasks": spot_tasks_view,
-        "ghost_level": ghost_level,
+        "ghost_level": ghost_summary[0],
+        "ghost_emoji": ghost_summary[1],
+        "ghost_name": ghost_summary[2],
     })
 
 
@@ -413,12 +407,15 @@ async def add_task(
     task_type: str = Form(...),
     deadline: date = Form(...),
     duration_hours: float = Form(...),
+    difficulty: str = Form(default="moyen"),
     spot_id: Optional[str] = Form(default=None),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_session),
 ):
     if not user:
         return HTMLResponse(status_code=401)
+    if difficulty not in GHOST_DIFFICULTY_RANK:
+        raise HTTPException(status_code=422, detail="Difficulté invalide.")
     sid = int(spot_id) if spot_id and spot_id.strip() else None
     task = Task(
         user_id=user.id,
@@ -426,6 +423,7 @@ async def add_task(
         task_type=task_type,
         deadline=deadline,
         duration_hours=duration_hours,
+        difficulty=difficulty,
         spot_id=sid,
     )
     db.add(task)
@@ -483,6 +481,7 @@ async def complete_task(
         on_site=task.spot_id is not None,
         before_deadline=today <= task.deadline,
         exorcism=has_ghost,
+        difficulty=task.difficulty,
     )
 
     user.xp += xp_result.xp_earned
@@ -494,17 +493,13 @@ async def complete_task(
     for ghost in db.exec(select(Ghost).where(Ghost.task_id == task_id)).all():
         db.delete(ghost)
 
-    membership = db.exec(select(GroupMember).where(GroupMember.user_id == user.id)).first()
-    if membership:
-        membership.hours_this_week += task.duration_hours
-        db.add(membership)
-
     db.commit()
 
     ctx = _full_ctx(user, db, today)
 
     if has_ghost:
-        toast_msg = f"🔥 Le démon de {task.subject} a été chassé ! +{xp_result.xp_earned} XP"
+        _, ghost_name = ghost_kind(task.difficulty)
+        toast_msg = f"🔥 {ghost_name} exorcisé ! +{xp_result.xp_earned} XP"
         toast_class = "exorcism"
     else:
         toast_msg = f"✅ {task.subject} accompli ! +{xp_result.xp_earned} XP"
@@ -672,66 +667,6 @@ async def buy_loot(
     db.commit()
     ctx = _full_ctx(user, db, _today())
     return _t(request, "fragments/loot_panel.html", ctx)
-
-
-@app.post("/groups", response_class=HTMLResponse)
-async def create_group(
-    request: Request,
-    name: str = Form(...),
-    user: User = Depends(get_current_user),
-    db: Session = Depends(get_session),
-):
-    if not user:
-        return HTMLResponse(status_code=401)
-    group = Group(code=groups.generate_group_code(), name=name.strip())
-    db.add(group)
-    db.commit()
-    db.refresh(group)
-    db.add(GroupMember(group_id=group.id, user_id=user.id))
-    db.commit()
-    ctx = _full_ctx(user, db, _today())
-    return _t(request, "fragments/group_panel.html", ctx)
-
-
-@app.post("/groups/join", response_class=HTMLResponse)
-async def join_group(
-    request: Request,
-    code: str = Form(...),
-    user: User = Depends(get_current_user),
-    db: Session = Depends(get_session),
-):
-    if not user:
-        return HTMLResponse(status_code=401)
-    group = db.exec(select(Group).where(Group.code == code.upper().strip())).first()
-    group_error: Optional[str] = None
-
-    if not group:
-        group_error = f"Aucun groupe avec le code « {code} »."
-    else:
-        already = db.exec(
-            select(GroupMember).where(
-                GroupMember.group_id == group.id, GroupMember.user_id == user.id
-            )
-        ).first()
-        if not already:
-            db.add(GroupMember(group_id=group.id, user_id=user.id))
-            db.commit()
-
-    ctx = _full_ctx(user, db, _today())
-    ctx["group_error"] = group_error
-    return _t(request, "fragments/group_panel.html", ctx)
-
-
-@app.get("/groups/panel", response_class=HTMLResponse)
-async def group_panel(
-    request: Request,
-    user: User = Depends(get_current_user),
-    db: Session = Depends(get_session),
-):
-    if not user:
-        return HTMLResponse(status_code=401)
-    ctx = _full_ctx(user, db, _today())
-    return _t(request, "fragments/group_panel.html", ctx)
 
 
 @app.post("/demo")

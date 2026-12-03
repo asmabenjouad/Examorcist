@@ -18,6 +18,7 @@ class TaskInput:
     done: bool
     missed: int
     grace_minutes: int
+    difficulty: str = "moyen"
 
 
 @dataclass

@@ -1,11 +1,17 @@
 {% if spot %}
-<div class="card" style="margin-top:0.75rem">
-  <div class="card-title">
-    🏚 {{ spot.name }}
-    {% if ghost_level and ghost_level > 0 %}
-    <span aria-label="{{ ghost_name }} level {{ ghost_level }} at {{ spot.name }}">{{ ghost_emoji * ghost_level }}</span>
-    {% endif %}
+<div class="card" data-spot-id="{{ spot.id }}"
+     hx-get="/spots/{{ spot.id }}/tasks"
+     hx-trigger="spot-updated-{{ spot.id }} from:body"
+     hx-target="#spot-detail"
+     hx-swap="innerHTML"
+     style="margin-top:0.75rem">
+  <div class="card-title">🏚 {{ spot.name }}</div>
+  {% if ghost_level and ghost_level > 0 %}
+  <div class="demon-stage">
+    {{ demon_svg(ghost_name, ghost_level, 120) }}
+    <div class="demon-caption">{{ ghost_name }} · niveau {{ ghost_level }}/5</div>
   </div>
+  {% endif %}
 
   {% if spot_tasks %}
     {% for task in spot_tasks %}
@@ -21,7 +27,7 @@
         </div>
         {% if task.ghost_level > 0 %}
         <div class="task-ghost" aria-label="{{ task.ghost_name }} level {{ task.ghost_level }} at {{ spot.name }}">
-          {{ task.ghost_emoji }} level {{ task.ghost_level }} — a {{ task.ghost_name }} haunts {{ spot.name }}. Complete this mission to exorcise it.
+          {{ demon_svg(task.ghost_name, task.ghost_level, 28) }}
         </div>
         {% endif %}
       </div>

@@ -662,3 +662,11 @@ input:focus, select:focus, textarea:focus {
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+
+.demon-art { display: block; animation: demon-float 3.2s ease-in-out infinite; }
+.demon-stage { display: flex; flex-direction: column; align-items: center; gap: .25rem;
+  padding: .75rem 0; background: radial-gradient(circle at 50% 40%, rgba(181,124,255,.22), transparent 65%); }
+.demon-caption { font-weight: 800; }
+.task-ghost .demon-art { display: inline-block; vertical-align: middle; animation: none; }
+@keyframes demon-float { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .demon-art { animation: none; } }

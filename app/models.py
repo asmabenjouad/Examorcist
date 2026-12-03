@@ -13,6 +13,14 @@ engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 
 def create_db_and_tables() -> None:
     SQLModel.metadata.create_all(engine)
+    with engine.begin() as connection:
+        task_columns = {
+            row[1] for row in connection.exec_driver_sql("PRAGMA table_info(task)")
+        }
+        if "difficulty" not in task_columns:
+            connection.exec_driver_sql(
+                "ALTER TABLE task ADD COLUMN difficulty VARCHAR NOT NULL DEFAULT 'moyen'"
+            )
 
 
 def get_session():
@@ -56,6 +64,7 @@ class Task(SQLModel, table=True):
     done: bool = Field(default=False)
     missed: int = Field(default=0)
     grace_minutes: int = Field(default=0)
+    difficulty: str = Field(default="moyen")
 
 
 class Ghost(SQLModel, table=True):

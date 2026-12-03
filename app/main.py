@@ -16,7 +16,7 @@ from sqlmodel import Session, select
 
 from app.domain import demo as demo_module
 from app.domain import game, groups
-from app.domain.ghosts import GhostState, list_active_ghosts
+from app.domain.ghosts import GHOST_DIFFICULTY_RANK, ghost_kind, list_active_ghosts
 from app.domain.loot import CATALOGUE
 from app.domain.relics import QUEST_CATALOGUE, apply_grace, pick_quest
 from app.domain.scheduler import SpotInput, TaskInput, schedule_tasks
@@ -35,6 +35,7 @@ from app.models import (
     get_session,
 )
 from app.render.creature import render_creature
+from app.render.demons import demon_svg
 from app.render.map import GhostRender, RelicRender, SpotRender, render_map
 from app.session import (
     SESSION_COOKIE,
@@ -51,6 +52,7 @@ app = FastAPI(title="Examorcit")
 BASE_DIR = Path(__file__).parent
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
+templates.env.globals["demon_svg"] = demon_svg
 
 UPLOAD_DIR = BASE_DIR / "static" / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
@@ -103,12 +105,10 @@ def _build_spot_inputs(spots: list[Spot]) -> list[SpotInput]:
     return [SpotInput(id=s.id, name=s.name) for s in spots]
 
 
-def _spot_ghost_levels(ghost_states: list[GhostState]) -> dict[int, int]:
-    """spot_id → max ghost level at that spot."""
-    result: dict[int, int] = {}
-    for g in ghost_states:
-        result[g.spot_id] = max(result.get(g.spot_id, 0), g.level)
-    return result
+def _demon_for_difficulty(difficulty: str) -> tuple[str, int]:
+    """Return a spot-display species and level for an active task's difficulty."""
+    normalized = difficulty if difficulty in GHOST_DIFFICULTY_RANK else "moyen"
+    return ghost_kind(normalized)[1], GHOST_DIFFICULTY_RANK[normalized] + 1
 
 
 # ---------------------------------------------------------------------------
@@ -124,17 +124,38 @@ def _full_ctx(user: User, db: Session, today: date) -> dict:
     task_inputs = _build_task_inputs(tasks_db)
     spot_name_map = {s.id: s.name for s in spots_db}
     ghost_states = list_active_ghosts(task_inputs, spot_name_map, today)
-    ghost_by_spot = _spot_ghost_levels(ghost_states)
 
-    # --- Spots with ghost levels (used in spots_list + task_form) ---
-    # We use a simple namespace object so templates access .id, .name, .ghost_level
+    # --- Active task demons shown in the spots list ---
+    strongest_task_by_spot: dict[int, Task] = {}
+    for task in tasks_db:
+        if task.done or task.spot_id is None:
+            continue
+        strongest = strongest_task_by_spot.get(task.spot_id)
+        task_rank = GHOST_DIFFICULTY_RANK.get(task.difficulty, GHOST_DIFFICULTY_RANK["moyen"])
+        strongest_rank = (
+            GHOST_DIFFICULTY_RANK.get(strongest.difficulty, GHOST_DIFFICULTY_RANK["moyen"])
+            if strongest else -1
+        )
+        if task_rank > strongest_rank:
+            strongest_task_by_spot[task.spot_id] = task
+
     class SpotView:
-        def __init__(self, spot: Spot, ghost_level: int) -> None:
+        def __init__(self, spot: Spot, ghost_level: int, ghost_name: str) -> None:
             self.id = spot.id
             self.name = spot.name
             self.ghost_level = ghost_level
+            self.ghost_name = ghost_name
 
-    spots_view = [SpotView(s, ghost_by_spot.get(s.id, 0)) for s in spots_db]
+    spots_view = [
+        SpotView(
+            s,
+            _demon_for_difficulty(strongest_task_by_spot[s.id].difficulty)[1]
+            if s.id in strongest_task_by_spot else 0,
+            _demon_for_difficulty(strongest_task_by_spot[s.id].difficulty)[0]
+            if s.id in strongest_task_by_spot else "",
+        )
+        for s in spots_db
+    ]
 
     # --- Creature ---
     level = game.compute_level(user.xp)
@@ -147,7 +168,7 @@ def _full_ctx(user: User, db: Session, today: date) -> dict:
     # --- Plan ---
     spot_inputs = _build_spot_inputs(spots_db)
     scheduled = schedule_tasks(task_inputs, spot_inputs, user.hours_per_day, today)
-    ghost_by_task = {g.task_id: g.level for g in ghost_states}
+    ghost_by_task = {g.task_id: g for g in ghost_states}
 
     days_map: dict[date, list] = {}
     for st in scheduled:
@@ -156,7 +177,9 @@ def _full_ctx(user: User, db: Session, today: date) -> dict:
     plan_days = []
     for d in sorted(days_map.keys()):
         for st in days_map[d]:
-            st.__dict__["ghost_level"] = ghost_by_task.get(st.task_id, 0)
+            ghost = ghost_by_task.get(st.task_id)
+            st.__dict__["ghost_level"] = ghost.level if ghost else 0
+            st.__dict__["ghost_name"] = ghost_kind(ghost.difficulty)[1] if ghost else ""
         plan_days.append({
             "date": d,
             "label": f"{DAYS_EN[d.weekday()]} {d.strftime('%m/%d')}",
@@ -377,8 +400,17 @@ async def spot_tasks(
         select(Task).where(Task.user_id == user.id, Task.spot_id == spot_id, Task.done == False)
     ).all())
     task_inputs = _build_task_inputs(tasks_db)
-    ghost_states = list_active_ghosts(task_inputs, {spot.id: spot.name}, _today())
-    ghost_level = max((g.level for g in ghost_states), default=0)
+    strongest_task = max(
+        tasks_db,
+        key=lambda task: GHOST_DIFFICULTY_RANK.get(
+            task.difficulty, GHOST_DIFFICULTY_RANK["moyen"]
+        ),
+        default=None,
+    )
+    ghost_name, ghost_level = (
+        _demon_for_difficulty(strongest_task.difficulty)
+        if strongest_task else ("", 0)
+    )
 
     scheduled = schedule_tasks(
         task_inputs, [SpotInput(id=spot.id, name=spot.name)], user.hours_per_day, _today()
@@ -394,15 +426,20 @@ async def spot_tasks(
             self.duration_hours = t.duration_hours
             self.grace_minutes = t.grace_minutes
             self.overdue_warning = overdue
+            self.ghost_name, self.ghost_level = _demon_for_difficulty(t.difficulty)
 
     spot_tasks_view = [
-        TaskView(t, sched_map[t.id].overdue_warning if t.id in sched_map else False)
+        TaskView(
+            t,
+            sched_map[t.id].overdue_warning if t.id in sched_map else False,
+        )
         for t in tasks_db
     ]
     return _t(request, "fragments/spot_detail.html", {
         "spot": spot,
         "spot_tasks": spot_tasks_view,
         "ghost_level": ghost_level,
+        "ghost_name": ghost_name,
     })
 
 
@@ -413,12 +450,15 @@ async def add_task(
     task_type: str = Form(...),
     deadline: date = Form(...),
     duration_hours: float = Form(...),
+    difficulty: str = Form("moyen"),
     spot_id: Optional[str] = Form(default=None),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_session),
 ):
     if not user:
         return HTMLResponse(status_code=401)
+    if difficulty not in GHOST_DIFFICULTY_RANK:
+        return HTMLResponse(status_code=422)
     sid = int(spot_id) if spot_id and spot_id.strip() else None
     task = Task(
         user_id=user.id,
@@ -426,6 +466,7 @@ async def add_task(
         task_type=task_type,
         deadline=deadline,
         duration_hours=duration_hours,
+        difficulty=difficulty,
         spot_id=sid,
     )
     db.add(task)
@@ -519,6 +560,7 @@ async def complete_task(
     creature_html = _t(request, "fragments/creature.html", ctx).body.decode()
     bosses_html   = _t(request, "fragments/bosses.html",   ctx).body.decode()
     map_html      = _t(request, "fragments/map.html",      ctx).body.decode()
+    spots_html    = _t(request, "fragments/spots_list.html", ctx).body.decode()
     toast_html    = f'<div class="toast {toast_class}" role="status" aria-live="polite">{toast_msg}</div>'
 
     combined = (
@@ -526,9 +568,11 @@ async def complete_task(
         + f'<div id="creature"      hx-swap-oob="innerHTML">{creature_html}</div>'
         + f'<div id="bosses"        hx-swap-oob="innerHTML">{bosses_html}</div>'
         + f'<div id="map"           hx-swap-oob="innerHTML">{map_html}</div>'
+        + f'<div id="spots-list"    hx-swap-oob="innerHTML">{spots_html}</div>'
         + f'<div id="toast-container" hx-swap-oob="beforeend">{toast_html}</div>'
     )
-    return HTMLResponse(content=combined)
+    headers = {"HX-Trigger": f"spot-updated-{task.spot_id}"} if task.spot_id else {}
+    return HTMLResponse(content=combined, headers=headers)
 
 
 @app.get("/relics/{relic_id}/quest", response_class=HTMLResponse)

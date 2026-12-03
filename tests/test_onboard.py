@@ -112,3 +112,54 @@ def test_completed_task_is_removed_from_plan(client: TestClient):
     assert response.status_code == 200
     assert 'class="plan-task' not in response.text
     assert 'id="plan" hx-swap-oob="outerHTML"' in response.text
+
+
+def test_spot_demon_tracks_incomplete_task_difficulty(client: TestClient):
+    client.post("/onboard", data={"pseudo": "Asma", "hours_per_day": "4"})
+    spot_response = client.post("/spots", data={"name": "Library"})
+    spot_id = re.search(r'hx-delete="/spots/(\d+)"', spot_response.text)
+    assert spot_id is not None
+
+    task_response = client.post(
+        "/tasks",
+        data={
+            "subject": "Maths",
+            "task_type": "TD",
+            "deadline": "2099-01-01",
+            "duration_hours": "1",
+            "difficulty": "cauchemar",
+            "spot_id": spot_id.group(1),
+        },
+    )
+    task_id = re.search(r'hx-post="/tasks/(\d+)/done"', task_response.text)
+    assert task_id is not None
+    assert 'hx-swap="none"' in task_response.text
+
+    detail = client.get(f"/spots/{spot_id.group(1)}/tasks")
+    assert f'data-spot-id="{spot_id.group(1)}"' in detail.text
+    assert f'hx-trigger="spot-updated-{spot_id.group(1)} from:body"' in detail.text
+    assert 'aria-label="Demon, level 4"' in detail.text
+    assert 'class="demon-art"' in detail.text
+
+    list_response = client.post("/spots", data={"name": "Other haunt"})
+    assert 'aria-label="Demon level 4 at Library"' in list_response.text
+    assert 'class="demon-art"' in list_response.text
+
+    completed = client.post(f"/tasks/{task_id.group(1)}/done")
+    assert completed.headers["HX-Trigger"] == f"spot-updated-{spot_id.group(1)}"
+    assert 'id="spots-list"    hx-swap-oob="innerHTML"' in completed.text
+    assert 'class="demon-art"' not in completed.text
+
+    detail_after_completion = client.get(f"/spots/{spot_id.group(1)}/tasks")
+    assert 'class="demon-art"' not in detail_after_completion.text
+
+
+def test_demo_data_renders_spot_demon_svg(client: TestClient):
+    client.post("/onboard", data={"pseudo": "Asma", "hours_per_day": "4"})
+
+    response = client.post("/demo")
+
+    assert response.status_code == 200
+    assert "Library" in response.text
+    assert 'class="demon-art"' in response.text
+    assert 'aria-label="Phantom, level 2"' in response.text

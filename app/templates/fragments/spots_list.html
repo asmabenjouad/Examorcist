@@ -7,7 +7,7 @@
       <span class="spot-name">{{ spot.name }}</span>
       {% if spot.ghost_level and spot.ghost_level > 0 %}
       <span class="ghost-indicator" aria-label="{{ spot.ghost_name }} level {{ spot.ghost_level }} at {{ spot.name }}">
-        {{ spot.ghost_emoji * spot.ghost_level }}
+        {{ demon_svg(spot.ghost_name, spot.ghost_level, 34) }}
       </span>
       {% endif %}
       <button class="btn btn-sm btn-danger"

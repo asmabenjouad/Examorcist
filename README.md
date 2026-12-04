@@ -1,46 +1,45 @@
-# 👻 Examorcit
+# 👻 Examorcist
 
-> *Exorcise tes examens, dompte la hantise.*
+> *Exorcise your exams, tame the haunting.*
 
-Examorcist transforme la période d'examens en épopée spooky. L'étudiant est un **examorciste** : chaque tâche non faite fait apparaître un démon dans ses lieux d'étude. Terminer une tâche l'exorcise. Accumuler de l'XP fait évoluer sa créature fantôme.
+Examorcist turns exam season into a spooky epic. The student is an **examorcist**: every unfinished task summons a demon in their study spots. Completing a task exorcises it. Earning XP evolves their ghost creature.
 
-Réalisé pour le hackathon **Kiroween** avec Kiro (spec-driven development).
+Built for the **Kiroween** hackathon with Kiro (spec-driven development).
 
 ---
 
 ## Concept
 
-| Élément | Description |
+| Element | Description |
 |---------|-------------|
-| 👻 Fantômes | Chaque tâche en retard hante son lieu d'étude (niveau 1–5) |
-| 🧙 Examorciste | Le joueur — exorcise les démons en complétant ses tâches |
-| 🌟 Créature | Évolue en 5 stades selon l'XP (Petite lueur → Roi des ombres) |
-| 💀 Boss | Un boss par matière avec examen — sa vie baisse à chaque tâche terminée |
-| ✦ Reliques | Sur la carte, sur la route vers chaque lieu — mini-quêtes de trajet |
-| 🪙 Âmes | Monnaie gagnée avec l'XP — dépensable en boutique |
-| 👥 Groupe | Mode collaboratif avec code de 6 caractères, fantômes partagés |
+| 👻 Ghosts | Each overdue task haunts its study spot (level 1–5) |
+| 🧙 Examorcist | The player — exorcises demons by completing tasks |
+| 🌟 Creature | Evolves through 5 stages based on XP (Tiny glow → King of Shadows) |
+| 💀 Boss | One boss per subject with an exam — its health drops with each completed task |
+| ✦ Relics | On the map, along the route to each spot — travel mini-quests |
+| 🪙 Souls | Currency earned with XP — spendable in the shop |
 
 ---
 
 ## Installation
 
 ```bash
-# Cloner / copier le dossier Examorcist
+# Clone / copy the Examorcist folder
 cd Examorcist
 
-# Créer l'environnement virtuel
+# Create the virtual environment
 python -m venv .venv
 .venv\Scripts\activate        # Windows
 # source .venv/bin/activate   # Linux/macOS
 
-# Installer les dépendances
+# Install dependencies
 pip install -e ".[dev]"
 
-# Lancer l'application
+# Run the application
 uvicorn app.main:app --reload
 ```
 
-Ouvre [http://localhost:8000](http://localhost:8000) dans ton navigateur.
+Open [http://localhost:8000](http://localhost:8000) in your browser.
 
 ---
 
@@ -50,12 +49,12 @@ Ouvre [http://localhost:8000](http://localhost:8000) dans ton navigateur.
 pytest tests/ -v
 ```
 
-Les tests couvrent les 5 modules de domaine :
-- `test_scheduler.py` — génération du plan de révision
-- `test_ghosts.py` — calcul des niveaux de hantise
-- `test_game.py` — XP, niveaux, boss, achats
-- `test_relics.py` — mini-quêtes et temps de grâce
-- `test_groups.py` — groupes et classement
+The tests cover the 5 domain modules:
+- `test_scheduler.py` — revision plan generation
+- `test_ghosts.py` — haunting level calculation
+- `test_game.py` — XP, levels, bosses, purchases
+- `test_relics.py` — mini-quests and grace time
+- `test_groups.py` — groups and leaderboard
 
 ---
 
@@ -63,41 +62,41 @@ Les tests couvrent les 5 modules de domaine :
 
 ```
 app/
-  main.py          # Routes FastAPI (logique déléguée aux modules domain/)
-  models.py        # Tables SQLModel (SQLite)
-  session.py       # Cookie signé itsdangerous
+  main.py          # FastAPI routes (logic delegated to domain/ modules)
+  models.py        # SQLModel tables (SQLite)
+  session.py       # itsdangerous signed cookie
   domain/
-    scheduler.py   # Planification pure (testable, sans DB)
-    ghosts.py      # Niveaux de hantise (pure)
-    game.py        # XP, âmes, boss (pure)
-    relics.py      # Mini-quêtes de trajet (pure)
-    groups.py      # Groupes collaboratifs (pure)
-    demo.py        # Fixture de démonstration (pure)
-    loot.py        # Catalogue de butin
+    scheduler.py   # Pure scheduling (testable, no DB)
+    ghosts.py      # Haunting levels (pure)
+    game.py        # XP, souls, bosses (pure)
+    relics.py      # Travel mini-quests (pure)
+    groups.py      # Collaborative groups (pure)
+    demo.py        # Demo fixture (pure)
+    loot.py        # Loot catalog
   render/
-    creature.py    # SVG de la créature (5 stades)
-    map.py         # SVG de la carte hantée
-  templates/       # Jinja2 : base.html + fragments HTMX
+    creature.py    # Creature SVG (5 stages)
+    map.py         # Haunted map SVG
+  templates/       # Jinja2: base.html + HTMX fragments
   static/
-    app.css        # CSS spooky (Creepster + Nunito, thème sombre)
-    app.js         # < 60 lignes : timer de relique + toasts
-tests/             # pytest — toujours avec dates injectées
+    app.css        # Spooky CSS (Creepster + Nunito, dark theme)
+    app.js         # < 60 lines: relic timer + toasts
+tests/             # pytest — always with injected dates
 ```
 
 ---
 
-## Comment Kiro a été utilisé
+## How Kiro Was Used
 
-Ce projet a été développé en **spec-driven development** avec Kiro :
+This project was developed using **spec-driven development** with Kiro:
 
-1. **Steering file** (`.kiro/steering/examorcit.md`) — définit le concept, le ton spooky, les conventions Python (fonctions pures, type hints, injection de date, FR pour l'UI / EN pour le code), l'architecture et les règles HTMX.
+1. **Steering file** (`.kiro/steering/examorcit.md`) — defines the concept, the spooky tone, Python conventions (pure functions, type hints, date injection, FR for the UI / EN for the code), the architecture, and the HTMX rules.
 
-2. **requirements.md** — 14 user stories avec critères d'acceptation EARS, générés et validés avant tout code.
+2. **requirements.md** — 14 user stories with EARS acceptance criteria, generated and validated before any code.
 
-3. **design.md** — modèles de données, structures intermédiaires, signatures de toutes les fonctions pures, routes FastAPI, templates, contrainte JS < 60 lignes.
+3. **design.md** — data models, intermediate structures, signatures of all pure functions, FastAPI routes, templates, the < 60-line JS constraint.
 
-4. **tasks.md** — 16 tâches séquentielles, implémentées dans l'ordre par Kiro.
+4. **tasks.md** — 16 sequential tasks, implemented in order by Kiro.
 
-5. **Hook pytest** (`.kiro/hooks/pytest-on-domain-save.json`) — `pytest tests/ -x -q` se lance automatiquement à chaque sauvegarde d'un fichier dans `app/domain/`, pour un feedback immédiat.
+5. **Pytest hook** (`.kiro/hooks/pytest-on-domain-save.json`) — `pytest tests/ -x -q` runs automatically every time a file in `app/domain/` is saved, for instant feedback.
 
-Kiro a respecté la contrainte de **ne jamais coder avant validation de la spec** et a suivi le steering file à chaque génération (pas de logique dans les routes, pas de `date.today()` dans la logique métier, SVG générés en Python pur).
+Kiro respected the constraint of **never coding before the spec is validated** and followed the steering file on every generation (no logic in the routes, no `date.today()` in business logic, SVGs generated in pure Python).

@@ -14,15 +14,15 @@ CATALOGUE: list[dict] = [
     },
     {
         "slug": "hat_crown",
-        "name_fr": "Shadow Crown",
-        "description_fr": "For examorcists who have reached the summit.",
+        "name_fr": "Crown of Shadows",
+        "description_fr": "For examorcists who have reached the top.",
         "cost_souls": 120,
         "category": "cosmetic",
     },
     {
         "slug": "theme_crimson",
         "name_fr": "Crimson Theme",
-        "description_fr": "Tints the interface in blood red.",
+        "description_fr": "Tints the interface blood red.",
         "cost_souls": 80,
         "category": "theme",
     },

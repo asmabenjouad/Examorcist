@@ -54,7 +54,9 @@
           <h3 class="map-preview-title"><span aria-hidden="true">{{ location_icon }}</span> {{ spot.name }}</h3>
           {% if spot.ghost_level > 0 %}
           <div class="map-preview-demon">
-            <span class="map-preview-demon-icon" aria-hidden="true">{{ spot.ghost_emoji }}</span>
+            <span class="map-preview-demon-icon">
+              <img src="/static/avatars/{{ spot.ghost_name | lower }}.svg" alt="{{ spot.ghost_name }}">
+            </span>
             <div>
               <strong>{{ spot.ghost_name }}</strong>
               <div class="text-muted">{{ difficulty_name | capitalize }} mission</div>

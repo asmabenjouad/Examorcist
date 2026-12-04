@@ -426,15 +426,20 @@ input:focus, select:focus, textarea:focus {
   border-bottom: 1px solid var(--border);
 }
 .map-preview-demon-icon {
-  display: grid;
+  display: block;
   flex: 0 0 52px;
   width: 52px;
   height: 52px;
-  place-items: center;
   border-left: 3px solid var(--map-calm);
   border-radius: var(--radius);
-  background: var(--bg3);
-  font-size: 1.65rem;
+  overflow: hidden;
+}
+.map-preview-demon-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
 }
 .map-preview-item[data-level="3"] .map-preview-demon-icon { border-left-color: var(--warning); }
 .map-preview-item[data-level="4"] .map-preview-demon-icon,
